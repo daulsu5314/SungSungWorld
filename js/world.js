@@ -25,7 +25,7 @@ class GameScene extends Phaser.Scene {
     // 상태
     this.frozen = false; this.cut = false; this.dead = false; this.ulting = false;
     this.leaving = false; this.finale = false; this.climb = null; this.posing = false; this.wasGround = false; this.tutKills = 0; this.tutExpShown = false;
-    this.arrowShown = false; this.qT = 0; this.guardUntil = 0; this.bananaTalk = 0; this.spawnEv = null; this.lastMv = 0;
+    this.arrowShown = false; this.supportEv = null; this.qT = 0; this.guardUntil = 0; this.bananaTalk = 0; this.spawnEv = null; this.lastMv = 0;
     this.mobs = []; this.shots = []; this.hazards = []; this.items = []; this.warns = []; this.bwaits = []; this.bubbles = [];
     this.cd = {}; this.ult = 0; this.combo = 0; this.comboT = 0; this.dir = 1; this.moveT = 0; this.lastHurt = 0; this.invulnUntil = 0;
     this.huntOn = false; this.bossActive = false; this.boss = null; this.portal = null; this.tutStep = 0; this.chatT = this.time.now + 20000;
@@ -423,6 +423,9 @@ class GameScene extends Phaser.Scene {
   // R 유나를 지켜라!
   sk_r() {
     const p = this.player; const t = this.time.now; this.guardUntil = t + 3000;
+    // 유나를 지켜라: 체력 12% 회복
+    const mh = G.maxHp(G.state.level); const hv = Math.round(mh * 0.12); this.hp = Math.min(mh, this.hp + hv);
+    this.floatText(p.x, p.y - 86, '+' + hv + ' HP', '#8aff9a', 16);
     Sound.sfx('guard');
     const fs = this.F.map((f, i) => { if (!f.busy) { f.busy = true; this.poof(f.spr.x, f.spr.y - 20, 1.4); } return f; });
     const sh = this.add.image(p.x, p.y - 30, 'shield').setDepth(7).setAlpha(0.85).setBlendMode(Phaser.BlendModes.ADD).setScale(0.3);
@@ -640,17 +643,36 @@ class GameScene extends Phaser.Scene {
     this.mobs = this.mobs.filter((x) => x !== m);
     // 바나나 회복 아이템
     // 보스가 소환한 졸개도 바나나를 떨어뜨림 (보스전 회복 수단)
-    const ch = m.mini ? (m.key === 'mini' ? 0.7 : 0.4) : (m.def.banana ? 0.2 : 0.08);
+    const ch = m.mini ? (m.key === 'mini' ? 0.7 : m.key === 'fake2' ? 0.8 : 0.4) : (m.def.banana ? 0.2 : 0.08);
     if (Math.random() < ch) this.dropBanana(s.x, m.def.kind === 'wisp' ? this.R.ground : m.surf.y);
     if (m.tut) this.tutKills = (this.tutKills || 0) + 1;
     this.updateObjective();
   }
-  dropBanana(x, y) {
-    const b = this.add.image(x, y - 30, 'banana').setOrigin(0.5, 1).setDepth(4).setScale(0.9);
+  // gold: 황금 바나나 (체력 40% 회복)
+  dropBanana(x, y, gold, quiet) {
+    const b = this.add.image(x, y - 30, 'banana').setOrigin(0.5, 1).setDepth(4).setScale(gold ? 1.5 : 0.9);
+    if (gold) { b.setTint(0xffd23a); this.tweens.add({ targets: b, alpha: 0.6, duration: 260, yoyo: true, repeat: -1 }); this.pGold.explode(16, x, y - 20); }
     this.tweens.add({ targets: b, y: y - 1, duration: 360, ease: 'Bounce.out' });
-    this.items.push({ spr: b, x, y, t: this.time.now + 15000 });
+    this.items.push({ spr: b, x, y, t: this.time.now + (gold ? 20000 : 15000), heal: gold ? 0.4 : 0.15, gold: !!gold });
     const f = this.F[1];
-    if (!f.busy && this.time.now > (this.bananaTalk || 0)) { this.bananaTalk = this.time.now + 12000; this.time.delayedCall(300, () => this.bubble(f, '숭숭숭!!!', '바나나다!!!')); }
+    if (!quiet && !f.busy && this.time.now > (this.bananaTalk || 0)) { this.bananaTalk = this.time.now + 12000; this.time.delayedCall(300, () => this.bubble(f, '숭숭숭!!!', '바나나다!!!')); }
+  }
+  // 최종 보스전: 숭숭 2호가 주기적으로 바나나를 던져 줌
+  bananaSupport() {
+    if (!this.boss || !this.boss.alive || this.boss.def !== BOSSES.dark || this.boss.finaleLock || this.frozen || this.dead) return;
+    const p = this.player; const bx = this.boss.spr.x;
+    let x = Phaser.Math.Clamp(p.x + (bx > p.x ? -1 : 1) * rnd(70, 150), ARX + 50, MAP_W - 50);
+    if (Math.abs(x - bx) < 120) x = Phaser.Math.Clamp(p.x - Math.sign(bx - p.x || 1) * 160, ARX + 50, MAP_W - 50);
+    const f = this.F[1];
+    if (!f.busy) this.bubble(f, '숭숭!', '유나님 바나나 드세요!');
+    const lowHp = this.hp < G.maxHp(G.state.level) * 0.35;
+    const gy = this.R.ground;
+    const ban = this.add.image(f.spr.x, f.spr.y - 30, 'banana').setDepth(7).setScale(lowHp ? 1.5 : 1);
+    if (lowHp) ban.setTint(0xffd23a);
+    this.tweens.add({ targets: ban, x, duration: 600, ease: 'Linear' });
+    this.tweens.add({ targets: ban, y: gy - 140, duration: 300, ease: 'Quad.out', yoyo: false, onComplete: () => {
+      this.tweens.add({ targets: ban, y: gy - 10, angle: 360, duration: 300, ease: 'Quad.in', onComplete: () => { ban.destroy(); this.dropBanana(x, gy, lowHp, true); } });
+    } });
   }
   updateItems(t, dt) {
     const p = this.player;
@@ -659,8 +681,8 @@ class GameScene extends Phaser.Scene {
       if (t > it.t) { it.spr.destroy(); this.items.splice(i, 1); continue; }
       if (it.t - t < 3000) it.spr.setAlpha((t / 120 | 0) % 2 ? 0.3 : 1);
       if (!this.dead && Math.abs(p.x - it.x) < 26 && Math.abs(p.y - it.y) < 40) {
-        const heal = Math.round(G.maxHp(G.state.level) * 0.15); this.hp = Math.min(G.maxHp(G.state.level), this.hp + heal);
-        this.floatText(p.x, p.y - 80, '+' + heal + ' HP', '#8aff9a', 16); Sound.sfx('heal'); this.pBanana.explode(8, it.x, it.y - 10);
+        const heal = Math.round(G.maxHp(G.state.level) * (it.heal || 0.15)); this.hp = Math.min(G.maxHp(G.state.level), this.hp + heal);
+        this.floatText(p.x, p.y - 80, (it.gold ? '황금 바나나! ' : '') + '+' + heal + ' HP', it.gold ? '#ffe14a' : '#8aff9a', it.gold ? 22 : 16); if (it.gold) this.pGold.explode(24, p.x, p.y - 30); Sound.sfx('heal'); this.pBanana.explode(8, it.x, it.y - 10);
         it.spr.destroy(); this.items.splice(i, 1);
       }
     }
@@ -919,6 +941,7 @@ class GameScene extends Phaser.Scene {
     this.cut = false; this.frozen = false;
     b.hittable = true;
     this.bossLoop();
+    if (def === BOSSES.dark) { this.supportEv = this.time.addEvent({ delay: 13000, loop: true, callback: () => this.bananaSupport() }); }
   }
   makeBoss(def, x) {
     const fr = FR[def.tex];
@@ -1101,11 +1124,21 @@ class GameScene extends Phaser.Scene {
     if (!(p.x > sx && p.x < sx + sw)) this.hurtPlayer(G.maxHp(G.state.level) * 0.45, s.x);
     b.state = 'rec'; await this.bwait(700);
   }
+  // 페이즈가 바뀔 때 숭숭이들이 황금 바나나를 가져옴
+  phaseGift() {
+    this.time.delayedCall(900, () => {
+      if (!this.boss || !this.boss.alive) return;
+      const p = this.player; const x = Phaser.Math.Clamp(p.x + (this.boss.spr.x > p.x ? -110 : 110), ARX + 50, MAP_W - 50);
+      this.dropBanana(x, this.R.ground, true, true);
+      this.ui.banner('toast', '숭숭이들이 황금 바나나를 가져왔어요! (체력 40% 회복)');
+      Sound.voice('m3', 1.05, 1, true);
+    });
+  }
   bossHpCheck() {
     const b = this.boss; if (!b || !b.alive || b.def !== BOSSES.dark) return;
     const r = b.hp / b.maxHp;
-    if (b.phase === 1 && r <= 0.7) { b.phase = 2; this.ui.banner('phase', 'PHASE 2'); this.cameras.main.shake(400, 0.01); Sound.sfx('warn'); }
-    if (b.phase === 2 && r <= 0.3) { b.phase = 3; this.ui.banner('phase', 'PHASE 3 — 분노!'); this.cameras.main.shake(500, 0.014); Sound.sfx('warn'); b.tint = 0xffb0d0; b.spr.setTint(b.tint); }
+    if (b.phase === 1 && r <= 0.7) { b.phase = 2; this.ui.banner('phase', 'PHASE 2'); this.cameras.main.shake(400, 0.01); Sound.sfx('warn'); this.phaseGift(); }
+    if (b.phase === 2 && r <= 0.3) { b.phase = 3; this.ui.banner('phase', 'PHASE 3 — 분노!'); this.cameras.main.shake(500, 0.014); Sound.sfx('warn'); b.tint = 0xffb0d0; b.spr.setTint(b.tint); this.phaseGift(); }
     if (!b.finaleLock && !this.finale && r <= 0.1) this.finaleSeq();
   }
   async finaleSeq() {
@@ -1122,7 +1155,7 @@ class GameScene extends Phaser.Scene {
   }
   async bossDie() {
     const b = this.boss; if (!b.alive) return; b.alive = false; b.hittable = false;
-    const s = b.spr; s.body.enable = false; this.frozen = true; this.cut = true;
+    const s = b.spr; s.body.enable = false; this.frozen = true; this.cut = true; if (this.supportEv) { this.supportEv.remove(); this.supportEv = null; }
     this.ui.tutorial(null); this.ui.bossHide();
     this.warns = []; this.hazards.forEach((h) => h.spr.destroy()); this.hazards = [];
     this.mobs.forEach((m) => { if (m.alive) { m.alive = false; this.poof(m.spr.x, m.spr.y - 14); m.spr.destroy(); } }); this.mobs = [];
