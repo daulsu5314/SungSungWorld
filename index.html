@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#140c20">
+<title>숭숭이 대모험 SOONG SOONG WORLD</title>
+<style>
+/* VOICE 귀엽고 장난스러운 16비트 모험 / IDEA 오락실 게임기 화면 / PICTURE 게임 화면 그 자체 / COLOUR 밤보라 + 바나나 노랑 / LAYOUT 화면 중앙 16:9 게임 */
+@font-face { font-family: 'Galmuri11'; src: url('assets/fonts/Galmuri11.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Galmuri11 Bold'; src: url('assets/fonts/Galmuri11-Bold.woff2') format('woff2'); font-display: swap; }
+html, body { margin: 0; height: 100%; background: #140c20; overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+#game { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: radial-gradient(ellipse at center, #2a1a40 0%, #140c20 70%); }
+#game canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
+#loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; color: #f0d8ff; font: 16px/1.4 sans-serif; pointer-events: none; }
+#rotate { display: none; position: fixed; inset: 0; z-index: 10; background: #140c20; color: #fff; font: 18px/1.6 'Galmuri11', sans-serif; text-align: center; align-items: center; justify-content: center; flex-direction: column; gap: 14px; padding: 24px; }
+#rotate .ph { width: 52px; height: 86px; border: 4px solid #ffe14a; border-radius: 8px; animation: rot 1.8s ease-in-out infinite; }
+@keyframes rot { 0%, 30% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
+@media (orientation: portrait) and (pointer: coarse) { #rotate { display: flex; } }
+#start { display: none; position: fixed; inset: 0; z-index: 20; background: radial-gradient(ellipse at center, #3a2258 0%, #140c20 75%); color: #fff; font: 16px/1.6 'Galmuri11', sans-serif; text-align: center; align-items: center; justify-content: center; flex-direction: column; gap: 14px; padding: 24px; }
+#start.on { display: flex; }
+#start .ph { width: 56px; height: 92px; border: 4px solid #ffe14a; border-radius: 10px; position: relative; animation: rot 1.8s ease-in-out infinite; margin-bottom: 8px; }
+#start .ph::after { content: ''; position: absolute; left: 50%; bottom: 6px; width: 10px; height: 4px; margin-left: -5px; background: #ffe14a; }
+#start h1 { margin: 0; font: 22px/1.3 'Galmuri11 Bold', 'Galmuri11', sans-serif; color: #ffe14a; text-shadow: 2px 2px 0 #4a1f6b; }
+#start p { margin: 0; color: #e6d6ff; max-width: 30em; word-break: keep-all; text-wrap: balance; }
+#start button { margin-top: 10px; min-height: 48px; padding: 10px 28px; font: 18px 'Galmuri11 Bold', 'Galmuri11', sans-serif; color: #2a1040; background: #ffe14a; border: 0; box-shadow: 0 4px 0 #b88a10, 0 0 0 3px #1a1026; cursor: pointer; }
+#start button:active { transform: translateY(3px); box-shadow: 0 1px 0 #b88a10, 0 0 0 3px #1a1026; }
+#start small { color: #a898c8; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div id="loading">숭숭이 대모험을 불러오는 중…</div>
+<div id="game"></div>
+<div id="start" role="dialog" aria-labelledby="startTitle">
+  <div class="ph"></div>
+  <h1 id="startTitle">가로 모드로 플레이해 주세요!</h1>
+  <p>휴대폰을 가로로 돌리면 화면이 커지고<br>왼쪽 이동 버튼과 오른쪽 공격·스킬 버튼을 편하게 누를 수 있어요.</p>
+  <button id="startBtn" type="button">가로 모드로 시작하기</button>
+  <small>화면 자동 회전이 꺼져 있다면 켜 주세요</small>
+</div>
+<div id="rotate"><div class="ph"></div><div>화면을 가로로 돌려 주세요<br><small>숭숭이 대모험은 가로 화면에 최적화되어 있어요</small></div></div>
+<script src="js/phaser.min.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/data.js"></script>
+<script src="js/core.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/world.js"></script>
+<script>
+{
+  document.getElementById('loading').remove();
+  const game = new Phaser.Game({
+    type: Phaser.AUTO,
+    parent: 'game',
+    width: 960, height: 540,
+    backgroundColor: '#000000',
+    pixelArt: true,
+    roundPixels: true,
+    antialias: false,
+    scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
+    physics: { default: 'arcade', arcade: { gravity: { y: 1400 }, debug: false } },
+    input: { activePointers: 5 },
+    scene: [BootScene, TitleScene, StoryScene, GameScene, ResultScene, UIScene],
+  });
+  window.__game = game;
+  // 터치 기기: 처음 실행할 때 가로 모드 안내
+  const st = document.getElementById('start');
+  const touch = window.matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
+  if (touch) st.classList.add('on');
+  document.getElementById('startBtn').addEventListener('click', () => {
+    st.classList.remove('on');
+    try { Sound.unlock(); } catch (e) {}
+    // 지원되는 브라우저에서는 전체 화면 + 가로 고정 시도 (안 되면 조용히 넘어감)
+    try {
+      const el = document.documentElement;
+      const fs = el.requestFullscreen ? el.requestFullscreen() : null;
+      const lock = () => { try { const p = screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape'); if (p && p.catch) p.catch(() => {}); } catch (e) {} };
+      if (fs && fs.then) fs.then(lock).catch(() => {}); else lock();
+    } catch (e) {}
+  });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) IN.clear(); });
+}
+</script>
+</body>
+</html>
