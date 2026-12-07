@@ -63,9 +63,9 @@
   };
 
   const BOSSES = {
-    giant: { name: '거대 바나나 슬라임', tex: 'bslime', kind: 'slime', scale: 3.4, hp: 5200, atk: 16, exp: 150, bw: 34, bh: 26 },
-    shadow: { name: '그림자 숭숭', tex: 'bsoong', kind: 'soong', scale: 2.6, hp: 12000, atk: 26, exp: 420, bw: 30, bh: 40 },
-    dark: { name: '다크 숭숭', tex: 'dsoong', kind: 'soong', scale: 3.3, hp: 42000, atk: 34, exp: 2400, bw: 32, bh: 42 },
+    giant: { name: '거대 바나나 슬라임', tex: 'bslime', kind: 'slime', scale: 3.4, hp: 2800, atk: 16, exp: 150, bw: 34, bh: 26 },
+    shadow: { name: '그림자 숭숭', tex: 'bsoong', kind: 'soong', scale: 2.6, hp: 9000, atk: 26, exp: 420, bw: 30, bh: 40 },
+    dark: { name: '다크 숭숭', tex: 'dsoong', kind: 'soong', scale: 3.3, hp: 36000, atk: 34, exp: 2400, bw: 32, bh: 42 },
   };
 
   // 레벨 L → L+1 필요 경험치

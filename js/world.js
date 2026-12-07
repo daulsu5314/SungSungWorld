@@ -987,7 +987,16 @@ class GameScene extends Phaser.Scene {
     let tt = 0; while (b.alive && !b.dashEnd && tt < 1500) { await this.bwait(50); tt += 50; }
     s.setVelocityX(0); this.cameras.main.shake(150, 0.008); this.pDust.explode(20, s.x, gy);
     b.state = 'rec'; if (b.def.kind === 'soong') s.play(b.def.tex + '_idle');
+    if (b.def === BOSSES.giant) { await this.groggy(1500); return; }
     await this.bwait(450);
+  }
+  // 거대 바나나 슬라임: 큰 공격 뒤 어지러워하는 공략 타이밍 (받는 피해 1.5배)
+  async groggy(ms) {
+    const b = this.boss; if (!b.alive) return;
+    b.state = 'stun'; b.vuln = true; b.spr.setVelocityX(0);
+    this.floatText(b.spr.x, b.spr.body.y - 30, '어질어질~ 지금이 기회!', '#9fe8ff', 16);
+    this.tweens.add({ targets: b.spr, angle: { from: -6, to: 6 }, duration: 180, yoyo: true, repeat: Math.floor(ms / 360) - 1, onComplete: () => b.spr.setAngle(0) });
+    await this.bwait(ms); b.vuln = false; b.spr.setAngle(0);
   }
   async bp_slam() {
     const b = this.boss; const s = b.spr; const p = this.player; const gy = this.R.ground;
@@ -1008,6 +1017,7 @@ class GameScene extends Phaser.Scene {
     if (Math.abs(this.player.x - s.x) < 130 && this.onGround(this.player)) this.hurtPlayer(b.def.atk * 1.4, s.x);
     [-1, 1].forEach((d) => { const w = this.add.image(s.x + d * 50, gy, 'wave').setOrigin(0.5, 1).setDepth(7).setFlipX(d < 0).setScale(1.3, 1.6); this.hazards.push({ spr: w, vx: d * 330, vy: 0, life: 2200, dmg: b.def.atk, kind: 'wave' }); });
     b.state = 'rec';
+    if (b.def === BOSSES.giant) { await this.bwait(300); await this.groggy(1300); return; }
     await this.bwait(600);
   }
   async bp_summon() {
