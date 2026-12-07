@@ -34,28 +34,28 @@ class UIScene extends Phaser.Scene {
   setupKeys() {
     const kb = this.input.keyboard;
     kb.addCapture('LEFT,RIGHT,UP,DOWN,SPACE,TAB');
-    const map = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', Space: 'jump', KeyX: 'atk', KeyZ: 'atk', KeyQ: 'q', KeyW: 'w', KeyE: 'e', KeyR: 'r', KeyF: 'f', KeyA: 'a', KeyC: 'jump' };
     kb.on('keydown', (e) => {
       Sound.unlock();
-      const c = e.code;
+      const c = e.code; const wasd = KB.layout === 'wasd';
+      const up = c === 'ArrowUp' || (wasd && c === 'KeyW'); const down = c === 'ArrowDown' || (wasd && c === 'KeyS');
       if (this.modalOpen) {
-        if (c === 'ArrowUp') this.events.emit('mnav', -1); else if (c === 'ArrowDown') this.events.emit('mnav', 1);
-        else if (c === 'Enter' || c === 'Space' || c === 'KeyX') this.events.emit('mok'); else if (c === 'Escape') this.closeModal();
+        if (up) this.events.emit('mnav', -1); else if (down) this.events.emit('mnav', 1);
+        else if (c === 'Enter' || c === 'Space' || c === 'KeyX' || (wasd && c === 'KeyJ')) this.events.emit('mok'); else if (c === 'Escape') this.closeModal();
         return;
       }
       if (this.dialogOpen && !this.paused) {
-        if (c === 'Enter' || c === 'Space' || c === 'KeyX' || c === 'KeyZ') this.advance();
+        if (c === 'Enter' || c === 'Space' || c === 'KeyX' || c === 'KeyZ' || (wasd && c === 'KeyJ')) this.advance();
         else if (c === 'Escape' || c === 'Tab') this.skipDialog();
         return;
       }
       if (this.deathBox) { if (c === 'Enter' || c === 'Space') this.deathBox.retry(); return; }
-      if (c === 'ArrowUp') this.events.emit('nav', 'up');
-      if (c === 'ArrowDown') this.events.emit('nav', 'down');
+      if (up) this.events.emit('nav', 'up');
+      if (down) this.events.emit('nav', 'down');
       if (c === 'Enter' || (this.mode !== 'game' && c === 'Space')) this.events.emit('nav', 'ok');
       if (c === 'Escape' && this.mode === 'game') { this.togglePause(); return; }
-      if (map[c]) IN.press(map[c]);
+      const k = KB.map()[c]; if (k) IN.press(k);
     });
-    kb.on('keyup', (e) => { const k = map[e.code]; if (k) IN.release(k); });
+    kb.on('keyup', (e) => { const k = KB.map()[e.code]; if (k) IN.release(k); });
     this.input.on('pointerdown', () => Sound.unlock());
   }
 
@@ -143,6 +143,10 @@ class UIScene extends Phaser.Scene {
     }
   }
 
+  refreshKeys() {
+    (this.slots || []).forEach((sl) => sl.keyT.setText(KB.label(sl.s.id)));
+    if (this.hintT) this.hintT.setText(KB.label('move') + ' 이동  ' + KB.label('updown') + ' 로프/포털\nSpace 점프  ESC 일시정지');
+  }
   // ------------------------------------------------ 스킬바 (PC)
   buildSkillBar() {
     const c = this.skillBar = this.add.container(0, 0).setDepth(10);
@@ -154,14 +158,15 @@ class UIScene extends Phaser.Scene {
       const sg = this.add.graphics(); panel(sg, x, y, sz, sz, 0x2a1c40, 1); c.add(sg);
       const icon = this.add.image(x + sz / 2, y + sz / 2, 'icons', s.icon); c.add(icon);
       const ov = this.add.graphics(); c.add(ov);
-      const key = txt(this, x + 4, y + 2, s.key, 11, '#ffe14a', { strokeThickness: 3 }); c.add(key);
+      const key = txt(this, x + 4, y + 2, KB.label(s.id), 11, '#ffe14a', { strokeThickness: 3 }); c.add(key);
       const cd = txt(this, x + sz / 2, y + sz / 2, '', 16, '#ffffff', { fontFamily: FONTB }).setOrigin(0.5); c.add(cd);
       const z = this.add.zone(x + sz / 2, y + sz / 2, sz, sz).setInteractive(); c.add(z);
       z.on('pointerdown', () => { if (s.id === 'atk') IN.press('atk'); else IN.press(s.id); });
       z.on('pointerup', () => IN.release(s.id === 'atk' ? 'atk' : s.id)); z.on('pointerout', () => IN.release(s.id === 'atk' ? 'atk' : s.id));
-      return { s, x, y, sz, icon, ov, cd };
+      return { s, x, y, sz, icon, ov, cd, keyT: key };
     });
-    c.add(txt(this, x0 + tw + 16, y + 6, '←→ 이동  ↑↓ 로프/포털\nSpace 점프  ESC 일시정지', 11, '#d9c8ef', { strokeThickness: 3, lineSpacing: 4 }));
+    this.hintT = txt(this, x0 + tw + 16, y + 6, '', 11, '#d9c8ef', { strokeThickness: 3, lineSpacing: 4 }); c.add(this.hintT);
+    this.refreshKeys();
   }
   updateSkills(t) {
     const gs = this.gs; if (!gs) return;
@@ -302,11 +307,12 @@ class UIScene extends Phaser.Scene {
     this.menu(title, items.concat([{ label: '닫기', fn: () => this.closeModal() }]), () => { if (this.paused) this.pauseMenu(); }, extra);
   }
   openHelp() {
+    const L = (k) => KB.label(k);
     const lines = [
-      ['← →', '이동 (길게 누르면 달리기)'], ['Space', '점프  (↓ + Space : 발판 아래로)'], ['↑ / ↓', '로프 오르내리기 · 포털 이용(↑)'], ['X', '기본 공격 (초능력 탄환)'],
-      ['Q W E R F', '분신술 (레벨업으로 해금)'], ['A', '궁극기 (게이지 100%)'], ['Enter', '대화 진행 · ESC 대화 건너뛰기/일시정지'],
+      [L('move'), '이동 (길게 누르면 달리기)'], ['Space', '점프  (' + L('down') + ' + Space : 발판 아래로)'], [L('updown'), '로프 오르내리기 · 포털 이용(' + L('up') + ')'],
+      [L('atk'), '기본 공격 (초능력 탄환)'], [['q', 'w', 'e', 'r', 'f'].map(L).join(' '), '분신술 (레벨업으로 해금)'], [L('a'), '궁극기 (게이지 100%)'], ['Enter', '대화 진행 · ESC 대화 건너뛰기/일시정지'],
     ];
-    this.sub('조작 방법', [], { h: lines.length * 26 + 40, build: (c, x, y, w) => {
+    this.sub('조작 방법', [{ label: () => '키 배치 : ' + KB.name(), fn: () => { KB.toggle(); IN.clear(); this.refreshKeys(); this.modalOnClose = null; this.openHelp(); } }], { h: lines.length * 26 + 40, build: (c, x, y, w) => {
       lines.forEach((l, i) => { c.add(txt(this, x + 30, y + i * 26, l[0], 16, '#ffe14a', { fontFamily: FONTB })); c.add(txt(this, x + 150, y + i * 26 + 2, l[1], 13, '#ffffff')); });
       c.add(txt(this, W / 2, y + lines.length * 26 + 14, '모바일: 화면 왼쪽 이동 버튼 · 오른쪽 공격/점프/스킬 버튼', 11, '#9fe8ff').setOrigin(0.5));
     } });
@@ -449,7 +455,7 @@ class UIScene extends Phaser.Scene {
       const g = this.add.graphics(); c.add(g); panel(g, -230, -54, 460, 108, 0x2a1c40, 0.95, 0x1a1026, 0xffd23a);
       c.add(this.add.image(-170, 0, 'icons', s.icon).setScale(1.5));
       c.add(txt(this, -120, -36, s.id === 'a' ? 'ULTIMATE SKILL UNLOCKED!' : '새로운 분신술 해금!', 16, '#9fe8ff', { fontFamily: FONTB }));
-      c.add(txt(this, -120, -12, '[' + (this.isTouch ? '버튼' : s.key) + '] ' + s.name, 22, '#ffe14a', { fontFamily: FONTB }));
+      c.add(txt(this, -120, -12, '[' + (this.isTouch ? '버튼' : KB.label(s.id)) + '] ' + s.name, 22, '#ffe14a', { fontFamily: FONTB }));
       c.add(txt(this, -120, 20, s.desc || '', 11, '#ffffff', { wordWrap: { width: 330 } }));
       c.setScale(0.6); c.alpha = 0; this.tweens.add({ targets: c, scale: 1, alpha: 1, duration: 300, ease: 'Back.out' });
       Sound.sfx('unlock'); life = 3200;

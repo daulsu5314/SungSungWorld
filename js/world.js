@@ -449,7 +449,7 @@ class GameScene extends Phaser.Scene {
   async sk_a() {
     const p = this.player; const t0 = this.time.now;
     this.ulting = true; this.frozen = true; this.ult = 0; this.invulnUntil = t0 + 4000; p.setVelocity(0, p.body.velocity.y);
-    Sound.sfx('ult'); this.time.delayedCall(700, () => Sound.voice('m_murmur', 1.05, 1, true));
+    Sound.sfx('ult'); this.time.delayedCall(700, () => Sound.voice('m2', 1.05, 1, true));
     this.posing = true; p.anims.stop(); p.setFrame(18);
     this.ui.banner('shout', '아가들아, 총집합!!!', 1800);
     const c = this.add.image(p.x, p.y - 4, 'circle').setDepth(2).setScale(0.2).setAlpha(0.95).setBlendMode(Phaser.BlendModes.ADD);
@@ -738,8 +738,8 @@ class GameScene extends Phaser.Scene {
     if (this.dead) return;
     const S = G.state; const p = this.player;
     // 튜토리얼
-    if (this.tutStep === 1 && Math.abs(p.x - this.tutX) > 120) { this.tutStep = 2; this.ui.tutorial(this.ui.isTouch ? '점프 버튼으로 발판 위로 올라가세요' : 'Space 키로 점프하여 발판 위로 올라가세요'); }
-    if (this.tutStep === 2) { const sf = this.surfaceUnder(p.x, p.y); if (sf && !sf.ground && this.onGround(p)) { this.tutStep = 3; this.mobs.forEach((m) => { m.passive = false; }); this.ui.tutorial(this.ui.isTouch ? '공격 버튼으로 몬스터를 처치하세요' : 'X 키로 기본 공격! 몬스터를 처치하세요'); } }
+    if (this.tutStep === 1 && Math.abs(p.x - this.tutX) > 120) { this.tutStep = 2; this.ui.tutorial(this.ui.isTouch ? '점프 버튼으로 발판 위로 올라가세요' : 'Space 키로 점프하여 발판 위로 올라가세요 (로프는 ' + KB.label('up') + ')'); }
+    if (this.tutStep === 2) { const sf = this.surfaceUnder(p.x, p.y); if (sf && !sf.ground && this.onGround(p)) { this.tutStep = 3; this.mobs.forEach((m) => { m.passive = false; }); this.ui.tutorial(this.ui.isTouch ? '공격 버튼으로 몬스터를 처치하세요' : KB.label('atk') + ' 키로 기본 공격! 몬스터를 처치하세요'); } }
     if (this.tutStep >= 1 && this.tutStep <= 3 && this.tutKills >= 1 && !this.tutExpShown) { this.tutExpShown = true; this.ui.tutorial('몬스터를 처치하면 경험치를 획득합니다'); }
     if (this.tutStep >= 1 && this.tutStep < 50 && S.level >= 2 && !this.cut) { this.tutStep = 50; this.mobs.forEach((m) => { m.passive = false; }); this.skillEvent(); }
     if (this.tutStep === 60 || (this.tutStep === 50 && this.qT && t > this.qT)) { this.tutStep = 99; this.ui.tutorial(null); }
@@ -773,7 +773,7 @@ class GameScene extends Phaser.Scene {
         p.play('yuna_idle');
         await this.say(D.wake3);
         this.F.forEach((f, i) => { f.spr.play('soong_win'); this.tweens.add({ targets: f.spr, y: R.ground - 26, duration: 200, yoyo: true, repeat: 2, delay: i * 90 }); });
-        Sound.voice('m_murmur', 1.05, 1, true) || Sound.sfx('soong');
+        Sound.voice('m3', 1.05, 1, true) || Sound.sfx('soong');
         await this.wait(700);
         this.ui.banner('title');
         await this.wait(3700);
@@ -803,7 +803,7 @@ class GameScene extends Phaser.Scene {
       this.spawnMob('slime', (P0.x0 + P0.x1) / 2, P0, { passive: true, tut: true, exp: 7 });
       this.spawnMob('slime', bx + 200, this.surfaces[0], { passive: true, tut: true, exp: 7 });
       this.tutKills = 0; this.tutX = p.x; this.tutStep = 1;
-      this.ui.tutorial(this.ui.isTouch ? '◀ ▶ 버튼으로 좌우로 이동하세요' : '← → 방향키로 좌우로 이동하세요');
+      this.ui.tutorial(this.ui.isTouch ? '◀ ▶ 버튼으로 좌우로 이동하세요' : (KB.layout === 'wasd' ? 'A D 키' : '← → 방향키') + '로 좌우로 이동하세요');
       this.ui.setObjective('튜토리얼 : 숭숭 숲에 적응하기');
       this.cut = false; this.frozen = false;
       G.state.phase = 'intro';
@@ -839,7 +839,7 @@ class GameScene extends Phaser.Scene {
     this.ui.banner('unlock', SKILLS[1]);
     await this.wait(800); this.cut = false;
     await this.say(D.c1skill2);
-    this.ui.tutorial(this.ui.isTouch ? 'Q 버튼으로 숭숭 러시를 사용해 보세요!' : 'Q 키로 숭숭 러시를 사용해 보세요!');
+    this.ui.tutorial(this.ui.isTouch ? 'Q 버튼으로 숭숭 러시를 사용해 보세요!' : KB.label('q') + ' 키로 숭숭 러시를 사용해 보세요!');
     this.qT = this.time.now + 12000;
     if (!this.huntOn) this.startHunt();
   }
@@ -861,7 +861,7 @@ class GameScene extends Phaser.Scene {
     this.posing = false; this.ult = 100;
     this.F.forEach((f, i) => this.freeF(f, i * 80));
     this.cut = false; this.frozen = false;
-    this.ui.banner('toast', (this.ui.isTouch ? '★ 버튼' : 'A 키') + ' : 궁극기 (게이지 100%일 때)');
+    this.ui.banner('toast', (this.ui.isTouch ? '★ 버튼' : KB.label('a') + ' 키') + ' : 궁극기 (게이지 100%일 때)');
   }
 
   // ========================================================== 보스
@@ -1107,7 +1107,7 @@ class GameScene extends Phaser.Scene {
     await this.wait(400);
     await this.say(D.c3final);
     this.frozen = true;
-    this.ui.tutorial(this.ui.isTouch ? '★ 궁극기 버튼을 눌러 끝내세요!' : 'A 키 : 궁극기로 끝내세요!');
+    this.ui.tutorial(this.ui.isTouch ? '★ 궁극기 버튼을 눌러 끝내세요!' : KB.label('a') + ' 키 : 궁극기로 끝내세요!');
   }
   async bossDie() {
     const b = this.boss; if (!b.alive) return; b.alive = false; b.hittable = false;
@@ -1136,7 +1136,7 @@ class GameScene extends Phaser.Scene {
     const glow = this.add.circle(cr.x, cr.y, 40, 0xffffff, 0.25).setDepth(8).setBlendMode(Phaser.BlendModes.ADD);
     this.tweens.add({ targets: glow, scale: 1.6, alpha: 0.05, duration: 700, yoyo: true, repeat: -1 });
     this.player.anims.stop(); this.player.setFrame(18); this.posing = true;
-    this.F.forEach((f) => { if (!f.busy) f.spr.play('soong_win'); }); Sound.voice('m_murmur', 1.05, 1, true);
+    this.F.forEach((f) => { if (!f.busy) f.spr.play('soong_win'); }); Sound.voice('m3', 1.05, 1, true);
     if (this.R.key === 'village') { this.cameras.main.flash(800, 255, 220, 160); }
     await this.say(this.R.key === 'forest' ? D.c1clear : D.c2clear);
     // 획득
@@ -1152,7 +1152,7 @@ class GameScene extends Phaser.Scene {
     this.portal = this.add.sprite(px, this.R.ground + 2, 'portal').setOrigin(0.5, 1).setDepth(3).setScale(0).play('portal');
     this.tweens.add({ targets: this.portal, scale: 1.6, duration: 600, ease: 'Back.out' });
     Sound.sfx('portal');
-    this.ui.setObjective(this.ui.isTouch ? '포털로 이동 후 ▲ 버튼을 누르세요' : '포털로 이동 후 ↑ 키를 누르세요');
+    this.ui.setObjective(this.ui.isTouch ? '포털로 이동 후 ▲ 버튼을 누르세요' : '포털로 이동 후 ' + KB.label('up') + ' 키를 누르세요');
     this.ui.banner('toast', '다음 지역 포털 활성화!');
     this.frozen = false; this.cut = false;
   }
@@ -1203,7 +1203,7 @@ class GameScene extends Phaser.Scene {
     orbit.remove(); cs.forEach((c) => this.tweens.add({ targets: c, alpha: 0, scale: 0, duration: 500, onComplete: () => c.destroy() }));
     this.F.forEach((f) => { f.busy = true; f.spr.play('soong_idle'); });
     await this.say(D.end3);
-    this.F.forEach((f, i) => { f.spr.play('soong_win'); f.spr.setFlipX(true); this.tweens.add({ targets: f.spr, y: f.spr.y - 16, duration: 260, yoyo: true, repeat: -1, delay: i * 100 }); }); Sound.voice('m_soong1', 1, 1, true);
+    this.F.forEach((f, i) => { f.spr.play('soong_win'); f.spr.setFlipX(true); this.tweens.add({ targets: f.spr, y: f.spr.y - 16, duration: 260, yoyo: true, repeat: -1, delay: i * 100 }); }); Sound.voice('m4', 1, 1, true);
     gd.play('soong_win');
     // 유나가 차원의 문으로 들어간다
     p.setFlipX(false); p.play('yuna_walk'); this.posing = true;

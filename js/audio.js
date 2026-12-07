@@ -177,8 +177,10 @@
     },
   };
   // ---- 영상에서 추출한 목소리 효과음
-  const VOICES = ['soong_hi', 'soong_one', 'soong_q', 'soong_call', 'ukiki', 'oh_soong', 'soong_soft', 'protect', 'good', 'm_soong1', 'm_soong2', 'm_soong3', 'm_soong4', 'm_soong5', 'm_murmur'];
-  const MONKEY = ['m_soong2', 'm_soong3', 'm_soong4', 'm_soong5'];
+  const VOICES = ['soong_hi', 'soong_one', 'soong_q', 'soong_call', 'ukiki', 'oh_soong', 'soong_soft', 'protect', 'good', 'm1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7', 'm8', 'm_murmur'];
+  const SOFT = ['m1', 'm4', 'm5', 'm6'];   // 숭숭… (작게)
+  const LOUD = ['m2', 'm3', 'm7', 'm8'];   // 숭숭! / 숭!
+  const MONKEY = SOFT.concat(LOUD);
   S.buf = {}; S.lastVoice = 0;
   S.loadVoices = function () {
     if (!this.ctx || this.voicesLoading) return; this.voicesLoading = true;
@@ -200,19 +202,19 @@
     return true;
   };
   // 원숭이(숭숭이)들이 작게 숭숭거리는 목소리
-  S.monkey = function (vol, force, rate) {
-    const k = MONKEY[(Math.random() * MONKEY.length) | 0];
+  S.monkey = function (vol, force, rate, list) {
+    const L = list || MONKEY; const k = L[(Math.random() * L.length) | 0];
     if (!this.voice(k, rate || (0.95 + Math.random() * 0.15), vol == null ? 1 : vol, force)) this.sfx('soong');
   };
   // 숭숭이 대사: 원숭이 목소리 / 다크 숭숭은 낮게
   S.soongLine = function (who, text) {
     const r = 0.96 + Math.random() * 0.1;
     let ok;
-    if (who === 'dark') ok = this.voice('m_soong1', 0.6, 1.1, true);
-    else if (who === 'guard') ok = this.voice('m_soong1', 0.88, 1, true);
-    else if (who === 'all' || who === 'soong' && /!!!/.test(text)) ok = this.voice('m_murmur', r, 1, true);
-    else if (/[?？]/.test(text)) ok = this.voice('m_soong1', 1.12, 1, true);
-    else { this.monkey(1, true, r); return; }
+    if (who === 'dark') ok = this.voice('m7', 0.62, 1.1, true);
+    else if (who === 'guard') ok = this.voice('m5', 0.9, 1, true);
+    else if (who === 'all') ok = this.voice(/!/.test(text) ? 'm3' : 'm_murmur', r, 1, true);
+    else if (/[?？]/.test(text)) ok = this.voice('m1', 1.15, 1, true);
+    else { this.monkey(1, true, r, /!/.test(text) ? LOUD : SOFT); return; }
     if (!ok) this.sfx('soong');
   };
   // 유나가 아가들을 부르는 목소리 (스킬 사용)
