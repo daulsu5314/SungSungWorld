@@ -26,6 +26,23 @@ html, body { margin: 0; height: 100%; background: #140c20; overflow: hidden; tou
 #start button { margin-top: 10px; min-height: 48px; padding: 10px 28px; font: 18px 'Galmuri11 Bold', 'Galmuri11', sans-serif; color: #2a1040; background: #ffe14a; border: 0; box-shadow: 0 4px 0 #b88a10, 0 0 0 3px #1a1026; cursor: pointer; }
 #start button:active { transform: translateY(3px); box-shadow: 0 1px 0 #b88a10, 0 0 0 3px #1a1026; }
 #start small { color: #a898c8; }
+#keys { display: none; position: fixed; inset: 0; z-index: 20; background: rgba(12, 6, 20, 0.88); color: #fff; font: 14px/1.5 'Galmuri11', sans-serif; align-items: center; justify-content: center; padding: 16px; }
+#keys.on { display: flex; }
+#keys .box { background: #2a1c40; border: 3px solid #8a6bb8; box-shadow: 0 0 0 3px #1a1026, 0 10px 40px rgba(0,0,0,.5); padding: 22px 26px 20px; max-width: 720px; width: 100%; }
+#keys h1 { margin: 0 0 4px; font: 22px/1.3 'Galmuri11 Bold', 'Galmuri11', sans-serif; color: #ffe14a; text-align: center; text-shadow: 2px 2px 0 #4a1f6b; }
+#keys .sub { margin: 0 0 16px; text-align: center; color: #c9b4ff; }
+#keys .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 14px 22px; }
+#keys .grp { background: #221636; padding: 12px 14px; border: 2px solid #3a2a58; }
+#keys .grp h2 { margin: 0 0 10px; font: 13px 'Galmuri11 Bold', 'Galmuri11', sans-serif; color: #9fe8ff; }
+#keys .row { display: flex; align-items: center; gap: 10px; margin: 6px 0; }
+#keys .caps { display: flex; gap: 4px; flex: none; width: 150px; }
+#keys kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 30px; padding: 0 7px; font: 14px 'Galmuri11 Bold', 'Galmuri11', sans-serif; color: #2a1040; background: #f4ecff; border-radius: 3px; box-shadow: 0 3px 0 #9a86c0, 0 0 0 2px #1a1026; }
+#keys kbd.y { background: #ffe14a; box-shadow: 0 3px 0 #b88a10, 0 0 0 2px #1a1026; }
+#keys kbd.wide { min-width: 96px; }
+#keys .row span { color: #fff; }
+#keys .row small { color: #a898c8; }
+#keys button { display: block; margin: 18px auto 0; min-height: 46px; padding: 10px 30px; font: 18px 'Galmuri11 Bold', 'Galmuri11', sans-serif; color: #2a1040; background: #ffe14a; border: 0; box-shadow: 0 4px 0 #b88a10, 0 0 0 3px #1a1026; cursor: pointer; }
+#keys button:focus-visible { outline: 3px solid #9fe8ff; outline-offset: 4px; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
@@ -38,6 +55,29 @@ html, body { margin: 0; height: 100%; background: #140c20; overflow: hidden; tou
   <p>휴대폰을 가로로 돌리면 화면이 커지고<br>왼쪽 이동 버튼과 오른쪽 공격·스킬 버튼을 편하게 누를 수 있어요.</p>
   <button id="startBtn" type="button">가로 모드로 시작하기</button>
   <small>화면 자동 회전이 꺼져 있다면 켜 주세요</small>
+</div>
+<div id="keys" role="dialog" aria-labelledby="keysTitle">
+  <div class="box">
+    <h1 id="keysTitle">노트북 · PC 조작법</h1>
+    <p class="sub">키보드로 이렇게 플레이하세요!</p>
+    <div class="grid">
+      <div class="grp">
+        <h2>이동 · 점프</h2>
+        <div class="row"><div class="caps"><kbd>←</kbd><kbd>→</kbd></div><span>좌우 이동 <small>(길게 누르면 달리기)</small></span></div>
+        <div class="row"><div class="caps"><kbd>↑</kbd><kbd>↓</kbd></div><span>로프 오르내리기 · 포털(↑)</span></div>
+        <div class="row"><div class="caps"><kbd class="wide">Space</kbd></div><span>점프 <small>(↓+Space 발판 아래로)</small></span></div>
+      </div>
+      <div class="grp">
+        <h2>공격 · 분신술</h2>
+        <div class="row"><div class="caps"><kbd class="y">A</kbd></div><span>기본 공격 <small>(Attack · 누르고 있으면 연사)</small></span></div>
+        <div class="row"><div class="caps"><kbd>Q</kbd><kbd>W</kbd><kbd>E</kbd><kbd>R</kbd></div><span>분신술 스킬 <small>(레벨업으로 해금)</small></span></div>
+        <div class="row"><div class="caps"><kbd>F</kbd></div><span>숭숭 대폭주 <small>(Lv.15)</small></span></div>
+        <div class="row"><div class="caps"><kbd class="y">T</kbd></div><span>궁극기 · 아가들아, 총집합! <small>(게이지 100%)</small></span></div>
+      </div>
+    </div>
+    <p class="sub" style="margin:14px 0 0">Enter 대화 넘기기 · ESC 일시정지</p>
+    <button id="keysBtn" type="button">알겠어요, 시작하기! (Enter)</button>
+  </div>
 </div>
 <div id="rotate"><div class="ph"></div><div>화면을 가로로 돌려 주세요<br><small>숭숭이 대모험은 가로 화면에 최적화되어 있어요</small></div></div>
 <script src="js/phaser.min.js"></script>
@@ -67,6 +107,16 @@ html, body { margin: 0; height: 100%; background: #140c20; overflow: hidden; tou
   const st = document.getElementById('start');
   const touch = window.matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
   if (touch) st.classList.add('on');
+  // 노트북·PC: 처음 실행할 때 키보드 조작법 안내
+  const kp = document.getElementById('keys');
+  if (!touch) kp.classList.add('on');
+  const closeKeys = () => { kp.classList.remove('on'); try { Sound.unlock(); } catch (e) {} if (window.IN) IN.clear(); };
+  document.getElementById('keysBtn').addEventListener('click', closeKeys);
+  window.addEventListener('keydown', (e) => {
+    if (!kp.classList.contains('on')) return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    if (e.code === 'Enter' || e.code === 'Space' || e.code === 'Escape') closeKeys();
+  }, true);
   document.getElementById('startBtn').addEventListener('click', () => {
     st.classList.remove('on');
     try { Sound.unlock(); } catch (e) {}

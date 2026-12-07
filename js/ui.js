@@ -44,7 +44,7 @@ class UIScene extends Phaser.Scene {
         return;
       }
       if (this.dialogOpen && !this.paused) {
-        if (c === 'Enter' || c === 'Space' || c === 'KeyX' || c === 'KeyZ' || (wasd && c === 'KeyJ')) this.advance();
+        if (c === 'Enter' || c === 'Space' || c === 'KeyX' || c === 'KeyZ' || c === 'KeyA') this.advance();
         else if (c === 'Escape' || c === 'Tab') this.skipDialog();
         return;
       }
@@ -312,7 +312,7 @@ class UIScene extends Phaser.Scene {
       [L('move'), '이동 (길게 누르면 달리기)'], ['Space', '점프  (' + L('down') + ' + Space : 발판 아래로)'], [L('updown'), '로프 오르내리기 · 포털 이용(' + L('up') + ')'],
       [L('atk'), '기본 공격 (초능력 탄환)'], [['q', 'w', 'e', 'r', 'f'].map(L).join(' '), '분신술 (레벨업으로 해금)'], [L('a'), '궁극기 (게이지 100%)'], ['Enter', '대화 진행 · ESC 대화 건너뛰기/일시정지'],
     ];
-    this.sub('조작 방법', [{ label: () => '키 배치 : ' + KB.name(), fn: () => { KB.toggle(); IN.clear(); this.refreshKeys(); this.modalOnClose = null; this.openHelp(); } }], { h: lines.length * 26 + 40, build: (c, x, y, w) => {
+    this.sub('조작 방법', [], { h: lines.length * 26 + 40, build: (c, x, y, w) => {
       lines.forEach((l, i) => { c.add(txt(this, x + 30, y + i * 26, l[0], 16, '#ffe14a', { fontFamily: FONTB })); c.add(txt(this, x + 150, y + i * 26 + 2, l[1], 13, '#ffffff')); });
       c.add(txt(this, W / 2, y + lines.length * 26 + 14, '모바일: 화면 왼쪽 이동 버튼 · 오른쪽 공격/점프/스킬 버튼', 11, '#9fe8ff').setOrigin(0.5));
     } });

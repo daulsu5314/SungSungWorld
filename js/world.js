@@ -803,7 +803,7 @@ class GameScene extends Phaser.Scene {
       this.spawnMob('slime', (P0.x0 + P0.x1) / 2, P0, { passive: true, tut: true, exp: 7 });
       this.spawnMob('slime', bx + 200, this.surfaces[0], { passive: true, tut: true, exp: 7 });
       this.tutKills = 0; this.tutX = p.x; this.tutStep = 1;
-      this.ui.tutorial(this.ui.isTouch ? '◀ ▶ 버튼으로 좌우로 이동하세요' : (KB.layout === 'wasd' ? 'A D 키' : '← → 방향키') + '로 좌우로 이동하세요');
+      this.ui.tutorial(this.ui.isTouch ? '◀ ▶ 버튼으로 좌우로 이동하세요' : '← → 방향키로 좌우로 이동하세요');
       this.ui.setObjective('튜토리얼 : 숭숭 숲에 적응하기');
       this.cut = false; this.frozen = false;
       G.state.phase = 'intro';

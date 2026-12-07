@@ -15,22 +15,16 @@ const IN = {
   clearPressed() { this.pressed = {}; },
 };
 
-// 키 배치: 'arrows' = 방향키 + QWERFA / 'wasd' = WASD + 숫자키 1~6
+// 키 배치: 이동 방향키 · 점프 Space · 기본 공격 A · 스킬 Q W E R F · 궁극기 T
 const KB = {
-  layout: (() => { try { return localStorage.getItem('ssw_keys') === 'wasd' ? 'wasd' : 'arrows'; } catch (e) { return 'arrows'; } })(),
-  toggle() { this.layout = this.layout === 'wasd' ? 'arrows' : 'wasd'; try { localStorage.setItem('ssw_keys', this.layout); } catch (e) {} },
-  name() { return this.layout === 'wasd' ? 'WASD + 숫자키' : '방향키 + QWERFA'; },
+  layout: 'arrows',
   map() {
-    const common = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', Space: 'jump', KeyX: 'atk',
-      Digit1: 'q', Digit2: 'w', Digit3: 'e', Digit4: 'r', Digit5: 'f', Digit6: 'a', Numpad1: 'q', Numpad2: 'w', Numpad3: 'e', Numpad4: 'r', Numpad5: 'f', Numpad6: 'a' };
-    if (this.layout === 'wasd') return Object.assign(common, { KeyA: 'left', KeyD: 'right', KeyW: 'up', KeyS: 'down', KeyJ: 'atk', KeyK: 'jump', KeyQ: 'q', KeyE: 'e', KeyR: 'r', KeyF: 'f' });
-    return Object.assign(common, { KeyZ: 'atk', KeyC: 'jump', KeyQ: 'q', KeyW: 'w', KeyE: 'e', KeyR: 'r', KeyF: 'f', KeyA: 'a' });
+    return { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', Space: 'jump', KeyC: 'jump',
+      KeyA: 'atk', KeyX: 'atk', KeyZ: 'atk', KeyQ: 'q', KeyW: 'w', KeyE: 'e', KeyR: 'r', KeyF: 'f', KeyT: 'a',
+      Digit1: 'q', Digit2: 'w', Digit3: 'e', Digit4: 'r', Digit5: 'f', Digit6: 'a' };
   },
-  // 화면에 보여 줄 키 이름
   label(id) {
-    const w = this.layout === 'wasd';
-    return ({ atk: w ? 'J' : 'X', q: w ? '1' : 'Q', w: w ? '2' : 'W', e: w ? '3' : 'E', r: w ? '4' : 'R', f: w ? '5' : 'F', a: w ? '6' : 'A',
-      move: w ? 'A D' : '← →', updown: w ? 'W / S' : '↑ / ↓', up: w ? 'W' : '↑', down: w ? 'S' : '↓', jump: 'Space' })[id];
+    return ({ atk: 'A', q: 'Q', w: 'W', e: 'E', r: 'R', f: 'F', a: 'T', move: '← →', updown: '↑ / ↓', up: '↑', down: '↓', jump: 'Space' })[id];
   },
 };
 
@@ -185,7 +179,8 @@ class TitleScene extends Phaser.Scene {
     // 안내
     const ng = this.add.graphics().setScrollFactor(0); ng.fillStyle(0x120a1c, 0.72); ng.fillRect(0, 506, W, 34);
     txt(this, W / 2, 523, '비공식 팬메이드 게임 · 하츠투하츠 자체 콘텐츠 ICONIC POWER RACE 모티브 · 공식 콘텐츠와 무관한 비상업적 창작물', 11, '#d9c8ef', { strokeThickness: 0 }).setOrigin(0.5).setScrollFactor(0);
-    txt(this, W - 12, 492, '방향키·W/S + Enter 또는 터치로 선택', 11, '#ffffff').setOrigin(1, 0.5).setScrollFactor(0);
+    txt(this, W - 12, 492, '방향키 + Enter 또는 터치로 선택', 11, '#ffffff').setOrigin(1, 0.5).setScrollFactor(0);
+    txt(this, 12, 492, '이동 ←→ · 점프 Space · 공격 A · 스킬 QWERF · 궁극기 T', 11, '#ffe14a').setOrigin(0, 0.5).setScrollFactor(0);
     this.onKey = (k) => {
       if (ui.modalOpen) return;
       if (k === 'up') { this.move(-1); } else if (k === 'down') { this.move(1); } else if (k === 'ok') { const it = this.items[this.idx]; if (!it.off) { Sound.sfx('ok'); it.fn(); } }
