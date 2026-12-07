@@ -177,7 +177,8 @@
     },
   };
   // ---- 영상에서 추출한 목소리 효과음
-  const VOICES = ['soong_hi', 'soong_one', 'soong_q', 'soong_call', 'ukiki', 'oh_soong', 'soong_soft', 'protect', 'good'];
+  const VOICES = ['soong_hi', 'soong_one', 'soong_q', 'soong_call', 'ukiki', 'oh_soong', 'soong_soft', 'protect', 'good', 'm_soong1', 'm_soong2', 'm_soong3', 'm_soong4', 'm_soong5', 'm_murmur'];
+  const MONKEY = ['m_soong2', 'm_soong3', 'm_soong4', 'm_soong5'];
   S.buf = {}; S.lastVoice = 0;
   S.loadVoices = function () {
     if (!this.ctx || this.voicesLoading) return; this.voicesLoading = true;
@@ -198,22 +199,33 @@
     src.connect(g); g.connect(this.sfxGain); src.start(now);
     return true;
   };
-  // 대사 내용에 맞춰 숭숭 목소리 고르기
+  // 원숭이(숭숭이)들이 작게 숭숭거리는 목소리
+  S.monkey = function (vol, force, rate) {
+    const k = MONKEY[(Math.random() * MONKEY.length) | 0];
+    if (!this.voice(k, rate || (0.95 + Math.random() * 0.15), vol == null ? 1 : vol, force)) this.sfx('soong');
+  };
+  // 숭숭이 대사: 원숭이 목소리 / 다크 숭숭은 낮게
   S.soongLine = function (who, text) {
     const r = 0.96 + Math.random() * 0.1;
-    if (who === 'dark') return this.voice('soong_call', 0.62, 1, true) || this.sfx('soong');
-    if (who === 'guard') return this.voice('soong_soft', 0.9, 1, true) || this.sfx('soong');
-    let k;
-    if (/[?？]/.test(text)) k = 'soong_q';
-    else if (/…|\.\.\./.test(text)) k = 'soong_soft';
-    else if (who === 'all' || /!!!/.test(text)) k = text.length >= 5 ? 'soong_hi' : 'soong_call';
-    else if (/!/.test(text)) k = text.length <= 2 ? 'soong_one' : 'soong_call';
-    else k = text.length <= 3 ? 'soong_one' : 'soong_soft';
-    if (!this.voice(k, r, 1, true)) this.sfx('soong');
+    let ok;
+    if (who === 'dark') ok = this.voice('m_soong1', 0.6, 1.1, true);
+    else if (who === 'guard') ok = this.voice('m_soong1', 0.88, 1, true);
+    else if (who === 'all' || who === 'soong' && /!!!/.test(text)) ok = this.voice('m_murmur', r, 1, true);
+    else if (/[?？]/.test(text)) ok = this.voice('m_soong1', 1.12, 1, true);
+    else { this.monkey(1, true, r); return; }
+    if (!ok) this.sfx('soong');
   };
-  S.soongRandom = function (vol) {
-    const k = ['soong_one', 'soong_call', 'soong_hi'][(Math.random() * 3) | 0];
-    if (!this.voice(k, 0.95 + Math.random() * 0.15, vol == null ? 0.9 : vol)) this.sfx('soong');
+  // 유나가 아가들을 부르는 목소리 (스킬 사용)
+  S.yunaCall = function (id) {
+    const map = { q: 'soong_one', w: 'soong_call', e: 'soong_hi', f: 'ukiki', r: 'protect', a: 'oh_soong' };
+    if (map[id]) this.voice(map[id], 1, 1, true);
+  };
+  // 숭숭이들이 스킬 쓰고 돌아오면: "잘했어 잘했어"
+  S.lastGood = 0;
+  S.goodJob = function () {
+    if (!this.ctx) return; const now = this.ctx.currentTime;
+    if (now - this.lastGood < 6) return;
+    this.lastGood = now; this.voice('good', 1, 0.9, true);
   };
   const _init = S.init.bind(S);
   S.init = function () { _init(); this.loadVoices(); };

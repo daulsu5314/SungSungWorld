@@ -135,7 +135,7 @@ class TitleScene extends Phaser.Scene {
       chars.push(s);
       txt(this, x, gy - 92, String(n), 22, '#ffe14a').setOrigin(0.5).setScrollFactor(0);
       this.time.addEvent({ delay: 1800 + i * 430, loop: true, callback: () => {
-        s.play('soong_win'); if (i === 0 && Math.random() < 0.35) Sound.voice('soong_one', 1 + Math.random() * 0.15, 0.5); this.tweens.add({ targets: s, y: gy - 26, duration: 180, yoyo: true, ease: 'Quad.out', onComplete: () => s.play('soong_idle') });
+        s.play('soong_win'); if (i === 0 && Math.random() < 0.35) Sound.monkey(0.5); this.tweens.add({ targets: s, y: gy - 26, duration: 180, yoyo: true, ease: 'Quad.out', onComplete: () => s.play('soong_idle') });
       } });
     });
     shadow.fillStyle(0x000000, 0.25);
@@ -261,7 +261,7 @@ class StoryScene extends Phaser.Scene {
     const ss = [];
     [[680, 1], [740, 2], [800, 3], [860, 4]].forEach(([x, n], i) => {
       this.time.delayedCall(i * 180, () => {
-        Sound.sfx('poof'); Sound.voice('soong_one', 0.95 + i * 0.06, 0.9, true); this.add.sprite(x, this.gy - 30, 'poof').setScale(3).play('poof').once('animationcomplete', function () { this.destroy(); });
+        Sound.sfx('poof'); Sound.monkey(0.9, true); this.add.sprite(x, this.gy - 30, 'poof').setScale(3).play('poof').once('animationcomplete', function () { this.destroy(); });
         const s = this.actor('soong', x, this.gy, 1.35); s.setFlipX(true); s.play('soong_win'); ss.push(s);
         const lb = txt(this, x, this.gy - 92, String(n), 18, '#ffe14a').setOrigin(0.5); s.lb = lb;
       });

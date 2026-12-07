@@ -291,6 +291,7 @@ class GameScene extends Phaser.Scene {
       this.poof(f.spr.x, f.spr.y - 20, 1.6);
       const tg = this.hist[Math.min(this.hist.length - 1, 10 + (f.n - 1) * 11)];
       f.spr.setPosition(tg.x, tg.y).setScale(1).setAlpha(1).setAngle(0).setVisible(true); f.busy = false; f.vy = 0; f.spr.play('soong_idle');
+      if (!this.cut && !this.ulting) Sound.goodJob();
     });
   }
 
@@ -362,7 +363,7 @@ class GameScene extends Phaser.Scene {
     if (id === 'a') { if (this.ult < 100) { this.ui.banner('toast', '궁극기 게이지가 부족합니다 (' + Math.floor(this.ult) + '%)'); return; } }
     else if (t < (this.cd[id] || 0)) return;
     if (id === 'r' && this.F.some((f) => f.busy)) { /* 다른 분신술 중에도 사용 가능하도록 강제 회수 */ }
-    this.cd[id] = t + s.cd; G.state.skillsUsed++;
+    this.cd[id] = t + s.cd; G.state.skillsUsed++; Sound.yunaCall(id);
     if (id !== 'a' && (this.isUnlocked('a') || G.state.level >= 16)) this.ult = Math.min(100, this.ult + 4);
     const p = this.player; p.castUntil = t + 260; p.castFrame = 13;
     this['sk_' + id]();
@@ -374,7 +375,7 @@ class GameScene extends Phaser.Scene {
     const p = this.player; const d = this.dir; const y = p.y; const sx = p.x + d * 10;
     this.time.delayedCall(delay || 0, () => {
       const f = this.takeF(i); const s = f.spr;
-      s.setPosition(sx, y).setFlipX(d < 0).setVisible(true); s.play('soong_run'); Sound.voice('soong_one', 0.95 + i * 0.07, 0.85);
+      s.setPosition(sx, y).setFlipX(d < 0).setVisible(true); s.play('soong_run');
       this.poof(sx, y - 20, 1.6);
       const once = new Set(); let tick = 0; const step = ms / hits;
       const ev = this.time.addEvent({ delay: step, repeat: hits - 1, callback: () => {
@@ -390,7 +391,7 @@ class GameScene extends Phaser.Scene {
   sk_w() {
     const p = this.player; const d = this.dir; const tx = p.x + d * 74; const sf = this.surfaceUnder(p.x, p.y); const gy = this.onGround(p) ? p.y : (sf ? sf.y : p.y);
     const f = this.takeF(2); const s = f.spr;
-    s.setPosition(tx, gy - 150).setFlipX(d < 0).setScale(1.3); s.anims.stop(); s.setFrame(10); this.poof(tx, gy - 170, 2); Sound.voice('soong_call', 0.92, 0.9);
+    s.setPosition(tx, gy - 150).setFlipX(d < 0).setScale(1.3); s.anims.stop(); s.setFrame(10); this.poof(tx, gy - 170, 2);
     this.tweens.add({ targets: s, y: gy, duration: 260, ease: 'Quad.in', onComplete: () => {
       s.play('soong_attack'); Sound.sfx('smash'); this.cameras.main.shake(200, 0.012);
       this.pDust.explode(30, tx, gy); this.pGold.explode(16, tx, gy - 10);
@@ -422,7 +423,7 @@ class GameScene extends Phaser.Scene {
   // R 유나를 지켜라!
   sk_r() {
     const p = this.player; const t = this.time.now; this.guardUntil = t + 3000;
-    Sound.sfx('guard'); Sound.voice('protect', 1, 1, true);
+    Sound.sfx('guard');
     const fs = this.F.map((f, i) => { if (!f.busy) { f.busy = true; this.poof(f.spr.x, f.spr.y - 20, 1.4); } return f; });
     const sh = this.add.image(p.x, p.y - 30, 'shield').setDepth(7).setAlpha(0.85).setBlendMode(Phaser.BlendModes.ADD).setScale(0.3);
     this.tweens.add({ targets: sh, scale: 1.25, duration: 220, ease: 'Back.out' });
@@ -441,14 +442,14 @@ class GameScene extends Phaser.Scene {
   sk_f() {
     const tints = [0xffd94a, 0xc07aff, 0xffd94a, 0xc07aff];
     for (let i = 0; i < 4; i++) this.rush(i, 420, 2, 1.6, tints[i], 420, i * 150);
-    Sound.sfx('rush'); Sound.voice('ukiki', 1, 1, true); this.time.delayedCall(300, () => Sound.sfx('rush'));
+    Sound.sfx('rush'); this.time.delayedCall(300, () => Sound.sfx('rush'));
     this.cameras.main.shake(500, 0.004);
   }
   // A 궁극기
   async sk_a() {
     const p = this.player; const t0 = this.time.now;
     this.ulting = true; this.frozen = true; this.ult = 0; this.invulnUntil = t0 + 4000; p.setVelocity(0, p.body.velocity.y);
-    Sound.sfx('ult'); Sound.voice('oh_soong', 1, 1, true); this.time.delayedCall(500, () => Sound.voice('ukiki', 1.05, 1, true));
+    Sound.sfx('ult'); this.time.delayedCall(700, () => Sound.voice('m_murmur', 1.05, 1, true));
     this.posing = true; p.anims.stop(); p.setFrame(18);
     this.ui.banner('shout', '아가들아, 총집합!!!', 1800);
     const c = this.add.image(p.x, p.y - 4, 'circle').setDepth(2).setScale(0.2).setAlpha(0.95).setBlendMode(Phaser.BlendModes.ADD);
@@ -518,7 +519,7 @@ class GameScene extends Phaser.Scene {
   levelUp() {
     const S = G.state; const p = this.player;
     this.hp = Math.min(G.maxHp(S.level), this.hp + G.maxHp(S.level) * 0.3 + 24);
-    Sound.sfx('levelup'); this.time.delayedCall(350, () => Sound.voice('good', 1, 0.9, true)); this.ui.banner('levelup', S.level);
+    Sound.sfx('levelup'); this.ui.banner('levelup', S.level);
     this.pGold.explode(40, p.x, p.y - 30);
     const ring = this.add.ellipse(p.x, p.y - 2, 30, 10).setStrokeStyle(3, 0xffe14a).setDepth(7);
     this.tweens.add({ targets: ring, scaleX: 4, scaleY: 4, alpha: 0, duration: 700, onComplete: () => ring.destroy() });
@@ -772,7 +773,7 @@ class GameScene extends Phaser.Scene {
         p.play('yuna_idle');
         await this.say(D.wake3);
         this.F.forEach((f, i) => { f.spr.play('soong_win'); this.tweens.add({ targets: f.spr, y: R.ground - 26, duration: 200, yoyo: true, repeat: 2, delay: i * 90 }); });
-        Sound.voice('ukiki', 1, 1, true) || Sound.sfx('soong');
+        Sound.voice('m_murmur', 1.05, 1, true) || Sound.sfx('soong');
         await this.wait(700);
         this.ui.banner('title');
         await this.wait(3700);
@@ -1135,7 +1136,7 @@ class GameScene extends Phaser.Scene {
     const glow = this.add.circle(cr.x, cr.y, 40, 0xffffff, 0.25).setDepth(8).setBlendMode(Phaser.BlendModes.ADD);
     this.tweens.add({ targets: glow, scale: 1.6, alpha: 0.05, duration: 700, yoyo: true, repeat: -1 });
     this.player.anims.stop(); this.player.setFrame(18); this.posing = true;
-    this.F.forEach((f) => { if (!f.busy) f.spr.play('soong_win'); }); Sound.voice('ukiki', 1, 1, true);
+    this.F.forEach((f) => { if (!f.busy) f.spr.play('soong_win'); }); Sound.voice('m_murmur', 1.05, 1, true);
     if (this.R.key === 'village') { this.cameras.main.flash(800, 255, 220, 160); }
     await this.say(this.R.key === 'forest' ? D.c1clear : D.c2clear);
     // 획득
@@ -1202,7 +1203,7 @@ class GameScene extends Phaser.Scene {
     orbit.remove(); cs.forEach((c) => this.tweens.add({ targets: c, alpha: 0, scale: 0, duration: 500, onComplete: () => c.destroy() }));
     this.F.forEach((f) => { f.busy = true; f.spr.play('soong_idle'); });
     await this.say(D.end3);
-    this.F.forEach((f, i) => { f.spr.play('soong_win'); f.spr.setFlipX(true); this.tweens.add({ targets: f.spr, y: f.spr.y - 16, duration: 260, yoyo: true, repeat: -1, delay: i * 100 }); }); Sound.voice('soong_soft', 1, 1, true);
+    this.F.forEach((f, i) => { f.spr.play('soong_win'); f.spr.setFlipX(true); this.tweens.add({ targets: f.spr, y: f.spr.y - 16, duration: 260, yoyo: true, repeat: -1, delay: i * 100 }); }); Sound.voice('m_soong1', 1, 1, true);
     gd.play('soong_win');
     // 유나가 차원의 문으로 들어간다
     p.setFlipX(false); p.play('yuna_walk'); this.posing = true;
