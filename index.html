@@ -43,6 +43,20 @@ html, body { margin: 0; height: 100%; background: #140c20; overflow: hidden; tou
 #keys .row small { color: #a898c8; }
 #keys button { display: block; margin: 18px auto 0; min-height: 46px; padding: 10px 30px; font: 18px 'Galmuri11 Bold', 'Galmuri11', sans-serif; color: #2a1040; background: #ffe14a; border: 0; box-shadow: 0 4px 0 #b88a10, 0 0 0 3px #1a1026; cursor: pointer; }
 #keys button:focus-visible { outline: 3px solid #9fe8ff; outline-offset: 4px; }
+#cert { display: none; position: fixed; inset: 0; z-index: 30; background: rgba(12, 6, 20, 0.9); color: #fff; font: 14px/1.5 'Galmuri11', sans-serif; align-items: center; justify-content: center; padding: 12px; overflow: auto; }
+#cert.on { display: flex; }
+#cert .box { background: #2a1c40; border: 3px solid #ffd23a; box-shadow: 0 0 0 3px #1a1026; padding: 16px; width: min(100%, 760px); max-height: 100%; overflow: auto; }
+#cert h1 { margin: 0 0 10px; text-align: center; font: 20px 'Galmuri11 Bold', 'Galmuri11', sans-serif; color: #ffe14a; }
+#cert label { display: flex; gap: 10px; align-items: center; justify-content: center; flex-wrap: wrap; margin-bottom: 10px; }
+#cert input { font: 16px 'Galmuri11', sans-serif; padding: 8px 10px; width: min(260px, 70vw); background: #f4ecff; color: #2a1040; border: 0; box-shadow: 0 0 0 2px #1a1026; }
+#cert input:focus-visible, #cert button:focus-visible { outline: 3px solid #9fe8ff; outline-offset: 2px; }
+#cert img { display: block; width: 100%; height: auto; image-rendering: pixelated; box-shadow: 0 0 0 2px #1a1026; }
+#cert canvas { display: none; }
+#cert .btns { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 12px; }
+#cert button { min-height: 44px; padding: 8px 18px; font: 16px 'Galmuri11 Bold', 'Galmuri11', sans-serif; color: #2a1040; background: #ffe14a; border: 0; box-shadow: 0 4px 0 #b88a10, 0 0 0 3px #1a1026; cursor: pointer; }
+#cert button.alt { background: #d9c8ef; box-shadow: 0 4px 0 #8a76b0, 0 0 0 3px #1a1026; }
+#cert #certMsg { min-height: 1.5em; margin: 10px 0 0; text-align: center; color: #9fe8ff; }
+#cert textarea { width: 100%; margin-top: 8px; font: 13px 'Galmuri11', sans-serif; height: 90px; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
@@ -79,6 +93,21 @@ html, body { margin: 0; height: 100%; background: #140c20; overflow: hidden; tou
     <button id="keysBtn" type="button">알겠어요, 시작하기! (Enter)</button>
   </div>
 </div>
+<div id="cert" role="dialog" aria-labelledby="certTitle">
+  <div class="box">
+    <h1 id="certTitle">클리어 인증서</h1>
+    <label>인증서에 들어갈 이름 <input id="certName" maxlength="12" placeholder="전설의 분신술사" autocomplete="nickname"></label>
+    <img id="certImg" alt="숭숭이 대모험 클리어 인증서">
+    <canvas id="certCanvas" width="960" height="540"></canvas>
+    <div class="btns">
+      <button id="certSave" type="button">이미지 저장</button>
+      <button id="certCopy" type="button">인증 문구 복사</button>
+      <button id="certClose" type="button" class="alt">닫기</button>
+    </div>
+    <p id="certMsg"></p>
+    <textarea id="certText" hidden readonly></textarea>
+  </div>
+</div>
 <div id="rotate"><div class="ph"></div><div>화면을 가로로 돌려 주세요<br><small>숭숭이 대모험은 가로 화면에 최적화되어 있어요</small></div></div>
 <script src="js/phaser.min.js"></script>
 <script src="js/audio.js"></script>
@@ -86,6 +115,7 @@ html, body { margin: 0; height: 100%; background: #140c20; overflow: hidden; tou
 <script src="js/core.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/world.js"></script>
+<script src="js/cert.js"></script>
 <script>
 {
   document.getElementById('loading').remove();

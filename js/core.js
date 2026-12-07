@@ -334,7 +334,14 @@ class ResultScene extends Phaser.Scene {
     const again = () => { G.newGame(); cam.fadeOut(400); this.time.delayedCall(420, () => this.scene.start('Story', { mode: 'prologue' })); };
     const title = () => { cam.fadeOut(400); this.time.delayedCall(420, () => this.scene.start('Title')); };
     mkBtn(590, '처음부터 다시 하기', again); mkBtn(830, '타이틀로 돌아가기', title);
-    this.onKey = (k) => { if (k === 'ok') title(); };
+    // 클리어 인증서
+    const s0 = Object.assign({}, s);
+    const cb = this.add.graphics(); panel(cb, 110, 470, 250, 50, 0xb88a10, 1, 0x1a1026, 0xffe14a);
+    const ct = txt(this, 235, 495, '★ 클리어 인증서 받기', 22, '#ffffff', { fontFamily: FONTB, stroke: '#5a3a00', strokeThickness: 5 }).setOrigin(0.5);
+    this.tweens.add({ targets: ct, scale: 1.06, duration: 500, yoyo: true, repeat: -1 });
+    this.add.zone(235, 495, 250, 50).setInteractive({ useHandCursor: true }).on('pointerdown', () => { Sound.sfx('ok'); window.Cert && Cert.open(s0); });
+    this.time.delayedCall(2600, () => { if (this.scene.isActive() && window.Cert && !Cert.isOpen()) Cert.open(s0); });
+    this.onKey = (k) => { if (window.Cert && Cert.isOpen()) return; if (k === 'ok') title(); };
     ui.events.on('nav', this.onKey); this.events.once('shutdown', () => ui.events.off('nav', this.onKey));
     G.clearSave();
   }
