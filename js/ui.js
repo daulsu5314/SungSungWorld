@@ -1,4 +1,4 @@
-// 숭숭이 대모험 - UI 씬 (HUD, 대화창, 스킬바, 모바일 조작, 메뉴)
+// 숭숭 월드 - UI 씬 (HUD, 대화창, 스킬바, 모바일 조작, 메뉴)
 class UIScene extends Phaser.Scene {
   constructor() { super({ key: 'UI' }); }
   create() {
@@ -468,7 +468,7 @@ class UIScene extends Phaser.Scene {
       c.y = H / 2 - 40;
       const g = this.add.graphics(); c.add(g); g.fillStyle(0x0c0614, 0.55); g.fillRect(-W / 2, -90, W, 170);
       const t = txt(this, 0, -30, 'SOONG SOONG WORLD', 44, '#ffe14a', { fontFamily: FONTB, stroke: '#4a1f6b', strokeThickness: 10 }).setOrigin(0.5); c.add(t);
-      c.add(txt(this, 0, 28, '숭숭이 대모험', 33, '#ffffff', { fontFamily: FONTB, stroke: '#7a3a1a', strokeThickness: 8 }).setOrigin(0.5));
+      c.add(txt(this, 0, 28, '숭숭 월드', 33, '#ffffff', { fontFamily: FONTB, stroke: '#7a3a1a', strokeThickness: 8 }).setOrigin(0.5));
       c.alpha = 0; c.setScale(1.4); this.tweens.add({ targets: c, alpha: 1, scale: 1, duration: 700, ease: 'Cubic.out' }); Sound.sfx('unlock'); life = 3400;
     } else if (kind === 'shout') {
       c.y = 160;

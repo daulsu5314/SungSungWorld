@@ -1,4 +1,4 @@
-// 숭숭이 대모험 - 필드/전투 씬
+// 숭숭 월드 - 필드/전투 씬
 const { K: KS, MAP_W, REGIONS, MOBS, BOSSES, EXP, SKILLS, CHATTER } = window.DATA;
 const ARX = MAP_W - 960;            // 보스 구역 시작 x
 const JUMP_V = 600;
@@ -643,29 +643,30 @@ class GameScene extends Phaser.Scene {
     this.mobs = this.mobs.filter((x) => x !== m);
     // 바나나 회복 아이템
     // 보스가 소환한 졸개도 바나나를 떨어뜨림 (보스전 회복 수단)
-    const ch = m.mini ? (m.key === 'mini' ? 0.7 : m.key === 'fake2' ? 0.8 : 0.4) : (m.def.banana ? 0.2 : 0.08);
+    const ch = m.mini ? (m.key === 'mini' ? 0.7 : m.key === 'fake2' ? 0.3 : 0.4) : (m.def.banana ? 0.2 : 0.08);
     if (Math.random() < ch) this.dropBanana(s.x, m.def.kind === 'wisp' ? this.R.ground : m.surf.y);
     if (m.tut) this.tutKills = (this.tutKills || 0) + 1;
     this.updateObjective();
   }
-  // gold: 황금 바나나 (체력 40% 회복)
+  // gold: 황금 바나나 (체력 30% 회복)
   dropBanana(x, y, gold, quiet) {
     const b = this.add.image(x, y - 30, 'banana').setOrigin(0.5, 1).setDepth(4).setScale(gold ? 1.5 : 0.9);
     if (gold) { b.setTint(0xffd23a); this.tweens.add({ targets: b, alpha: 0.6, duration: 260, yoyo: true, repeat: -1 }); this.pGold.explode(16, x, y - 20); }
     this.tweens.add({ targets: b, y: y - 1, duration: 360, ease: 'Bounce.out' });
-    this.items.push({ spr: b, x, y, t: this.time.now + (gold ? 20000 : 15000), heal: gold ? 0.4 : 0.15, gold: !!gold });
+    this.items.push({ spr: b, x, y, t: this.time.now + (gold ? 20000 : 15000), heal: gold ? 0.3 : 0.15, gold: !!gold });
     const f = this.F[1];
     if (!quiet && !f.busy && this.time.now > (this.bananaTalk || 0)) { this.bananaTalk = this.time.now + 12000; this.time.delayedCall(300, () => this.bubble(f, '숭숭숭!!!', '바나나다!!!')); }
   }
   // 최종 보스전: 숭숭 2호가 주기적으로 바나나를 던져 줌
   bananaSupport() {
     if (!this.boss || !this.boss.alive || this.boss.def !== BOSSES.dark || this.boss.finaleLock || this.frozen || this.dead) return;
+    if (this.hp > G.maxHp(G.state.level) * 0.6) return;
     const p = this.player; const bx = this.boss.spr.x;
     let x = Phaser.Math.Clamp(p.x + (bx > p.x ? -1 : 1) * rnd(70, 150), ARX + 50, MAP_W - 50);
     if (Math.abs(x - bx) < 120) x = Phaser.Math.Clamp(p.x - Math.sign(bx - p.x || 1) * 160, ARX + 50, MAP_W - 50);
     const f = this.F[1];
     if (!f.busy) this.bubble(f, '숭숭!', '유나님 바나나 드세요!');
-    const lowHp = this.hp < G.maxHp(G.state.level) * 0.35;
+    const lowHp = this.hp < G.maxHp(G.state.level) * 0.2;
     const gy = this.R.ground;
     const ban = this.add.image(f.spr.x, f.spr.y - 30, 'banana').setDepth(7).setScale(lowHp ? 1.5 : 1);
     if (lowHp) ban.setTint(0xffd23a);
@@ -941,7 +942,7 @@ class GameScene extends Phaser.Scene {
     this.cut = false; this.frozen = false;
     b.hittable = true;
     this.bossLoop();
-    if (def === BOSSES.dark) { this.supportEv = this.time.addEvent({ delay: 13000, loop: true, callback: () => this.bananaSupport() }); }
+    if (def === BOSSES.dark) { this.supportEv = this.time.addEvent({ delay: 30000, loop: true, callback: () => this.bananaSupport() }); }
   }
   makeBoss(def, x) {
     const fr = FR[def.tex];
@@ -1130,14 +1131,14 @@ class GameScene extends Phaser.Scene {
       if (!this.boss || !this.boss.alive) return;
       const p = this.player; const x = Phaser.Math.Clamp(p.x + (this.boss.spr.x > p.x ? -110 : 110), ARX + 50, MAP_W - 50);
       this.dropBanana(x, this.R.ground, true, true);
-      this.ui.banner('toast', '숭숭이들이 황금 바나나를 가져왔어요! (체력 40% 회복)');
+      this.ui.banner('toast', '숭숭이들이 황금 바나나를 가져왔어요! (체력 30% 회복)');
       Sound.voice('m3', 1.05, 1, true);
     });
   }
   bossHpCheck() {
     const b = this.boss; if (!b || !b.alive || b.def !== BOSSES.dark) return;
     const r = b.hp / b.maxHp;
-    if (b.phase === 1 && r <= 0.7) { b.phase = 2; this.ui.banner('phase', 'PHASE 2'); this.cameras.main.shake(400, 0.01); Sound.sfx('warn'); this.phaseGift(); }
+    if (b.phase === 1 && r <= 0.7) { b.phase = 2; this.ui.banner('phase', 'PHASE 2'); this.cameras.main.shake(400, 0.01); Sound.sfx('warn'); }
     if (b.phase === 2 && r <= 0.3) { b.phase = 3; this.ui.banner('phase', 'PHASE 3 — 분노!'); this.cameras.main.shake(500, 0.014); Sound.sfx('warn'); b.tint = 0xffb0d0; b.spr.setTint(b.tint); this.phaseGift(); }
     if (!b.finaleLock && !this.finale && r <= 0.1) this.finaleSeq();
   }

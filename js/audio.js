@@ -1,4 +1,4 @@
-// 숭숭이 대모험 - WebAudio 칩튠 사운드 (외부 음원 없이 합성)
+// 숭숭 월드 - WebAudio 칩튠 사운드 (외부 음원 없이 합성)
 (function () {
   const NOTE = { C: 0, 'C#': 1, D: 2, 'D#': 3, E: 4, F: 5, 'F#': 6, G: 7, 'G#': 8, A: 9, 'A#': 10, B: 11 };
   function freq(n) {

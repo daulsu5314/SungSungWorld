@@ -1,4 +1,4 @@
-// 숭숭이 대모험 - 공통 상태, 부트/타이틀/스토리/결과 씬
+// 숭숭 월드 - 공통 상태, 부트/타이틀/스토리/결과 씬
 const W = 960, H = 540;
 const D = window.DATA.D;
 const FONT = 'Galmuri11, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
@@ -157,7 +157,7 @@ class TitleScene extends Phaser.Scene {
     const lx = 690;
     const logo = txt(this, lx, 78, 'SOONG SOONG WORLD', 44, '#ffe14a', { fontFamily: FONTB, stroke: '#4a1f6b', strokeThickness: 10 }).setOrigin(0.5).setScrollFactor(0);
     logo.setShadow(4, 4, '#1a1026', 0, true, true);
-    const sub = txt(this, lx, 132, '숭숭이 대모험', 33, '#ffffff', { fontFamily: FONTB, stroke: '#7a3a1a', strokeThickness: 8 }).setOrigin(0.5).setScrollFactor(0);
+    const sub = txt(this, lx, 132, '숭숭 월드', 33, '#ffffff', { fontFamily: FONTB, stroke: '#7a3a1a', strokeThickness: 8 }).setOrigin(0.5).setScrollFactor(0);
     this.tweens.add({ targets: [logo], y: 70, duration: 1400, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
     // 메뉴
     const hasSave = G.hasSave();

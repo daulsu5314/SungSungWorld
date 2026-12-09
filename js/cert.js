@@ -1,4 +1,4 @@
-// 숭숭이 대모험 - 게임 클리어 인증서 (캔버스로 그려서 이미지 저장 / 인증 문구 복사)
+// 숭숭 월드 - 게임 클리어 인증서 (캔버스로 그려서 이미지 저장 / 인증 문구 복사)
 (function () {
   const $ = (id) => document.getElementById(id);
   let stats = null;
@@ -39,7 +39,7 @@
       g.fillStyle = color; g.fillText(t, x, y);
     };
     T('GAME CLEAR 인증서', W / 2, 92, 44, '#ffe14a', true, '#4a1f6b');
-    T('숭숭이 대모험  SOONG SOONG WORLD', W / 2, 128, 20, '#e6d6ff', false, '#1a1026');
+    T('숭숭 월드 · SOONG SOONG WORLD', W / 2, 128, 20, '#e6d6ff', false, '#1a1026');
     // 이름
     T(nm + ' 님', W / 2, 186, 33, '#ffffff', true, '#1a1026');
     T('위 사람은 숭숭월드를 구하고 현실 세계로 귀환한', W / 2, 218, 18, '#f0d8ff', false, '#1a1026');
@@ -66,9 +66,9 @@
 
   function shareText() {
     const s = stats; const nm = name();
-    return '[숭숭이 대모험 클리어 인증]\n' + nm + ' 님, 숭숭월드를 구하고 현실 세계로 귀환 성공!\n' +
+    return '[숭숭 월드 클리어 인증]\n' + nm + ' 님, 숭숭월드를 구하고 현실 세계로 귀환 성공!\n' +
       'Lv.' + s.level + ' · ' + timeStr(s.playMs) + ' · 몬스터 ' + s.kills + '마리 · 분신술 ' + s.skillsUsed + '회\n' +
-      s.date + ' · 인증 코드 ' + code(s, nm) + '\n#숭숭이대모험 #SOONGSOONGWORLD';
+      s.date + ' · 인증 코드 ' + code(s, nm) + '\n#숭숭월드 #SOONGSOONGWORLD';
   }
   function msg(t) { $('certMsg').textContent = t; }
 
@@ -88,7 +88,7 @@
   $('certSave').addEventListener('click', () => {
     const cv = $('certCanvas');
     try {
-      const a = document.createElement('a'); a.download = '숭숭이대모험_클리어인증.png'; a.href = cv.toDataURL('image/png');
+      const a = document.createElement('a'); a.download = '숭숭월드_클리어인증.png'; a.href = cv.toDataURL('image/png');
       document.body.appendChild(a); a.click(); a.remove();
       msg('저장이 안 되면 위 인증서 이미지를 길게 누르거나 오른쪽 클릭해서 저장하세요.');
     } catch (e) { msg('위 인증서 이미지를 길게 누르거나 오른쪽 클릭해서 저장하세요.'); }
