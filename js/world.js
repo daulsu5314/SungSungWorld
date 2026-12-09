@@ -643,7 +643,7 @@ class GameScene extends Phaser.Scene {
     this.mobs = this.mobs.filter((x) => x !== m);
     // 바나나 회복 아이템
     // 보스가 소환한 졸개도 바나나를 떨어뜨림 (보스전 회복 수단)
-    const ch = m.mini ? (m.key === 'mini' ? 0.7 : m.key === 'fake2' ? 0.3 : 0.4) : (m.def.banana ? 0.2 : 0.08);
+    const ch = m.mini ? (m.key === 'mini' ? 0.35 : m.key === 'fake2' ? 0.3 : 0.4) : (m.def.banana ? 0.1 : 0.08);
     if (Math.random() < ch) this.dropBanana(s.x, m.def.kind === 'wisp' ? this.R.ground : m.surf.y);
     if (m.tut) this.tutKills = (this.tutKills || 0) + 1;
     this.updateObjective();
