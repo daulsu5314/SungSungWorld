@@ -30,6 +30,8 @@
       mel: 'A4:1 C5:1 E5:2 D5:1 C5:1 B4:2 C5:1 E5:1 A5:2 G5:1 E5:1 F5:2 E5:1 D5:1 C5:1 B4:1 C5:2 A4:2 B4:1 C5:1 D5:1 E5:1 G#4:4' + ' A4:1 E5:1 A5:2 G5:1 F5:1 E5:2 F5:1 E5:1 D5:1 C5:1 D5:2 A4:2 F5:1 E5:1 D5:1 C5:1 B4:2 C5:1 D5:1 E5:3 -:1 G#4:2 B4:2' },
     boss: { bpm: 168, wave: 'sawtooth', bass: ['E2', 'E2', 'C2', 'D2', 'E2', 'E2', 'C2', 'B1'],
       mel: 'E5:0.5 E5:0.5 G5:0.5 E5:0.5 B5:1 A5:1 G5:0.5 F#5:0.5 E5:1 D5:1 B4:1 E5:0.5 E5:0.5 G5:0.5 A5:0.5 B5:1 D6:1 C6:2 B5:2 E5:0.5 G5:0.5 B5:0.5 E6:0.5 D6:1 B5:1 C6:1 A5:1 G5:1 F#5:1' + ' E5:1 G5:1 F#5:1 D5:1 E5:2 -:2 G5:0.5 A5:0.5 B5:1 A5:1 G5:1 F#5:1 D5:1 E5:2 C6:1 B5:1 A5:1 G5:1 F#5:1 G5:1 A5:1 B5:1 E5:4' },
+    bday: { bpm: 112, wave: 'square', bass: ['C2', 'G1', 'G1', 'C2', 'F1', 'F1', 'G1', 'C2'],
+      mel: 'G4:0.75 G4:0.25 A4:1 G4:1 C5:1 B4:2 G4:0.75 G4:0.25 A4:1 G4:1 D5:1 C5:2 G4:0.75 G4:0.25 G5:1 E5:1 C5:1 B4:1 A4:2 F5:0.75 F5:0.25 E5:1 C5:1 D5:1 C5:3 -:4' },
     ending: { bpm: 88, wave: 'triangle', bass: ['C2', 'G1', 'A1', 'E1', 'F1', 'C2', 'F1', 'G1'],
       mel: 'E5:2 D5:1 C5:1 D5:2 G4:2 C5:2 B4:1 A4:1 B4:2 E4:2 F4:1 A4:1 C5:2 G4:1 C5:1 E5:2 F5:1 E5:1 D5:1 C5:1 D5:4' + ' E5:2 G5:1 E5:1 D5:2 B4:2 C5:1 D5:1 E5:2 A4:2 -:1 A4:1 C5:1 F5:1 E5:2 C5:2 D5:2 B4:2 C5:4' },
   };
@@ -105,6 +107,8 @@
         case 'crystal': ['E6', 'B5', 'G#6', 'E7'].forEach((n, i) => this.tone(freq(n), 0.5, 'sine', 0.2, 0, t + i * 0.12)); break;
         case 'portal': this.tone(200, 0.8, 'sine', 0.25, 1200); this.noise(0.8, 0.12, 3000, 0, true); break;
         case 'select': this.tone(880, 0.06, 'square', 0.12); break;
+        case 'shutter': this.noise(0.04, 0.35, 5000); this.noise(0.06, 0.25, 3000, t + 0.09); this.tone(1800, 0.03, 'square', 0.08, 0, t + 0.09); break;
+        case 'puff': this.noise(0.12, 0.12, 1200); break;
         case 'ok': this.tone(660, 0.07, 'square', 0.12); this.tone(990, 0.1, 'square', 0.12, 0, t + 0.06); break;
         case 'blip': this.tone(1500 + Math.random() * 200, 0.025, 'square', 0.04); break;
         case 'soong': { const b = 520 + Math.random() * 160; this.tone(b, 0.09, 'triangle', 0.22, b * 1.5); this.tone(b * 1.2, 0.1, 'triangle', 0.18, b * 0.9, t + 0.1); break; }
@@ -210,7 +214,9 @@
   S.soongLine = function (who, text) {
     const r = 0.96 + Math.random() * 0.1;
     let ok;
-    if (who === 'dark') ok = this.voice('m7', 0.62, 1.1, true);
+    if (who === 'giant') { this.tone(180, 0.22, 'sine', 0.22, 90); this.tone(260, 0.18, 'sine', 0.16, 120, (this.ctx ? this.ctx.currentTime : 0) + 0.18); return; }
+    if (who === 'shadow') ok = this.voice('m7', 0.8, 1, true);
+    else if (who === 'dark') ok = this.voice('m7', 0.62, 1.1, true);
     else if (who === 'guard') ok = this.voice('m5', 0.9, 1, true);
     else if (who === 'all') ok = this.voice(/!/.test(text) ? 'm3' : 'm_murmur', r, 1, true);
     else if (/[?？]/.test(text)) ok = this.voice('m1', 1.15, 1, true);

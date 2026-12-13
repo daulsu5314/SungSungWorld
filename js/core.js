@@ -72,7 +72,7 @@ class BootScene extends Phaser.Scene {
       label.setText('숭숭월드로 가는 중… ' + Math.round(p * 100) + '%');
     });
     const A = 'assets/';
-    ['forest', 'village', 'castle', 'street'].forEach((n) => this.load.image('bg_' + n, A + 'bg/' + n + '.png'));
+    ['forest', 'village', 'castle', 'street', 'room'].forEach((n) => this.load.image('bg_' + n, A + 'bg/' + n + '.png'));
     this.load.spritesheet('yuna', A + 'sprites/yuna.png', { frameWidth: 112, frameHeight: 84 });
     ['soong', 'bsoong', 'psoong', 'dsoong'].forEach((n) => this.load.spritesheet(n, A + 'sprites/' + n + '.png', { frameWidth: 72, frameHeight: 64 }));
     this.load.spritesheet('slime', A + 'sprites/slime.png', { frameWidth: 44, frameHeight: 40 });
@@ -85,7 +85,7 @@ class BootScene extends Phaser.Scene {
     this.load.spritesheet('portal', A + 'fx/portal.png', { frameWidth: 52, frameHeight: 88 });
     this.load.spritesheet('orb', A + 'fx/orb.png', { frameWidth: 20, frameHeight: 20 });
     ['crystal_g', 'crystal_o', 'crystal_p'].forEach((n) => this.load.spritesheet(n, A + 'fx/' + n + '.png', { frameWidth: 24, frameHeight: 32 }));
-    ['banana', 'circle', 'crescent', 'crown', 'dust', 'rope', 'shield', 'star', 'wave'].forEach((n) => this.load.image(n, A + 'fx/' + n + '.png'));
+    ['banana', 'circle', 'crescent', 'crown', 'dust', 'rope', 'shield', 'star', 'wave', 'cake', 'flame', 'hat', 'confetti', 'tiara', 'cake_berry', 'cake_banana', 'cake_choco', 'cake_matcha', 'cake_blueberry', 'cake_mango', 'cake_rainbow', 'balloon', 'gifts', 'bouquet', 'bow', 'flowercrown', 'glasses', 'soonghead', 'g_poster', 'g_cushion', 'g_mug', 'g_standee', 'g_frame', 'g_balloon', 'g_plush', 'g_miniplush', 'g_keyring', 'a_hairpin', 'a_blush', 'a_specs', 'a_bowtie', 'a_scarf', 'a_necklace', 'a_flag', 'a_gift'].forEach((n) => this.load.image(n, A + 'fx/' + n + '.png'));
     this.load.spritesheet('icons', A + 'ui/icons.png', { frameWidth: 40, frameHeight: 40 });
     [['p_yuna', 'portrait_yuna'], ['p_soong', 'portrait_soong'], ['p_dsoong', 'portrait_dsoong'], ['p_bsoong', 'portrait_bsoong']].forEach(([k, f]) => this.load.image(k, A + 'ui/' + f + '.png'));
   }
@@ -207,7 +207,7 @@ class StoryScene extends Phaser.Scene {
   init(d) { this.mode = d.mode; }
   create() {
     const ui = this.ui = this.scene.get('UI'); ui.setMode('story'); ui.attach(this); this.scene.bringToTop('UI');
-    this.add.image(0, -96, 'bg_street').setOrigin(0);
+    this.bgImg = this.add.image(0, -96, 'bg_street').setOrigin(0);
     this.cameras.main.fadeIn(700, 0, 0, 0);
     this.gy = 436;
     this.shadowG = this.add.graphics();
@@ -216,7 +216,7 @@ class StoryScene extends Phaser.Scene {
   update(t, dt) {
     if (G.state && !ui_paused(this)) G.state.playMs += dt;
     const g = this.shadowG; g.clear(); g.fillStyle(0x000000, 0.22);
-    this.children.list.forEach((o) => { if (o.isActor && o.visible && o.alpha > 0.5) g.fillEllipse(o.x, o.shadowY || o.y, 26 * o.scaleX, 6 * o.scaleY); });
+    this.children.list.forEach((o) => { if (o.isActor && o.visible && o.alpha > 0.5) g.fillEllipse(o.x, o.shadowY || o.y, 26 * o.scaleX, 6 * o.scaleY); if (o.hat) fitHat(o); if (o.accs) fitAccs(o); });
   }
   wait(ms) { return new Promise((r) => this.time.delayedCall(ms, r)); }
   say(lines) { return this.ui.say(lines, this); }
@@ -260,6 +260,293 @@ class StoryScene extends Phaser.Scene {
     await this.wait(1100);
     this.scene.start('Game', { region: 'forest', phase: 'intro' });
   }
+  confettiBurst(x, y, n) {
+    if (!this.conf) this.conf = this.add.particles(0, 0, 'confetti', { speed: { min: 160, max: 430 }, angle: { min: 230, max: 310 }, gravityY: 420, lifespan: 2600, rotate: { min: 0, max: 360 }, scale: { min: 1.4, max: 2.2 }, tint: [0xff6f9f, 0xffd94a, 0x7fd8ff, 0x9dff8a, 0xffffff, 0xc59bff], emitting: false }).setDepth(30);
+    this.conf.explode(n || 60, x, y);
+  }
+  async candleBlow(y, flames, glow, ss) {
+    const touch = this.ui.isTouch;
+    const tip = txt(this, W / 2, 138, touch ? '화면을 눌러서 다 같이 후~!' : 'A 키(또는 클릭)로 다 같이 후~!', 20, '#ffffff', { fontFamily: FONTB, stroke: '#2a1c40', strokeThickness: 6 }).setOrigin(0.5).setDepth(32);
+    this.tweens.add({ targets: tip, scale: 1.06, duration: 300, yoyo: true, repeat: -1 });
+    await new Promise((resolve) => {
+      const go = () => { this.input.keyboard.off('keydown', onKey); this.input.off('pointerdown', go); resolve(); };
+      const onKey = (e) => { if (['KeyA', 'KeyX', 'KeyZ', 'Space', 'Enter'].includes(e.code)) go(); };
+      this.input.keyboard.on('keydown', onKey); this.input.on('pointerdown', go);
+    });
+    this.tweens.killTweensOf(tip); tip.destroy();
+    // 다 같이 후~ (유나 + 숭숭이 4마리)
+    const cx = 567, fy = this.gy - 80;
+    y.anims.stop(); y.setFrame(1);
+    const blowers = [[y, 26, -70]].concat((ss || []).map((s) => { s.anims.stop(); s.setFrame(1); return [s, 0, -44]; }));
+    blowers.forEach(([o, ox, oy], j) => { const dir = o.x < cx ? 1 : -1;
+      for (let k = 0; k < 3; k++) this.time.delayedCall(k * 140 + j * 40, () => {
+        const d = this.add.image(o.x + dir * (ox || 20), o.y + oy, 'dust').setDepth(22).setScale(0.5).setAlpha(0.9);
+        this.tweens.add({ targets: d, x: cx + dir * -20, y: fy, scale: 1.2, alpha: 0, duration: 560, onComplete: () => d.destroy() }); }); });
+    Sound.sfx('puff');
+    flames.forEach((f, i) => this.time.delayedCall(250 + i * 140, () => { if (!f.active) return; this.tweens.killTweensOf(f); Sound.sfx('puff');
+      this.tweens.add({ targets: f, scale: 0, alpha: 0, duration: 200, onComplete: () => f.destroy() });
+      const sm = this.add.image(f.x, f.y - 10, 'dust').setDepth(22).setAlpha(0.8).setScale(0.6); this.tweens.add({ targets: sm, y: sm.y - 40, alpha: 0, scale: 1.2, duration: 900, onComplete: () => sm.destroy() }); }));
+    this.tweens.killTweensOf(glow); this.tweens.add({ targets: glow, alpha: 0, duration: 500, delay: 500 });
+    await this.wait(1000);
+    y.setFrame(0); (ss || []).forEach((s) => s.play('soong_idle'));
+  }
+  setPose(y, ss, p) {
+    const gy = this.gy, cx = 567, ty = 382;
+    if (this.poseObjs) this.poseObjs.forEach((o) => { this.tweens.killTweensOf(o); o.destroy(); });
+    const objs = this.poseObjs = []; const keep = (o) => { objs.push(o); return o; };
+    const place = (spots) => ss.forEach((s, i) => { const [x, fr, fl, lift] = spots[i]; this.tweens.killTweensOf([s, s.lb]); s.anims.stop(); s.setFrame(fr); s.setFlipX(fl); s.x = x; s.y = gy + (lift || 0); s.shadowY = gy; s.lb.setVisible(false); });
+    y.anims.stop(); y.setFlipX(false); y.x = 450; y.y = gy; y.shadowY = gy;
+    if (p === 'skill') {
+      place([[300, 15, false, -18], [370, 13, false, 0], [690, 20, true, 0], [760, 19, true, -10]]);
+      y.setFrame(14);
+      const back = keep(this.add.graphics().setDepth(4.5));
+      for (let k = 0; k < 28; k++) { const a = k / 28 * Math.PI * 2; back.lineStyle(k % 2 ? 6 : 3, k % 3 ? 0xfff2b0 : 0xffffff, 0.35);
+        back.lineBetween(450 + Math.cos(a) * 60, 360 + Math.sin(a) * 40, 450 + Math.cos(a) * 420, 360 + Math.sin(a) * 300); }
+      keep(this.add.image(506, 352, 'crescent').setScale(2.6).setDepth(4.8).setAlpha(0.85).setAngle(-20));
+      [[420, 300], [520, 310], [330, 340], [740, 330], [600, 290]].forEach(([x, yy]) => keep(this.add.image(x, yy, 'star').setScale(0.9).setDepth(7)));
+    } else if (p === 'candle') {
+      place([[300, 20, false, 0], [370, 18, false, 0], [670, 19, true, 0], [740, 18, true, 0]]);
+      y.x = cx - 70; y.setFrame(1);
+      [-12, 0, 12].forEach((fx) => keep(this.add.image(cx + fx, ty - 61, 'flame').setOrigin(0.5, 1).setScale(2, 2.2).setDepth(21).setAngle(18)));
+      keep(this.add.ellipse(cx, ty - 70, 70, 40, 0xffd27a, 0.25).setDepth(21).setBlendMode(Phaser.BlendModes.ADD));
+      [[y.x + 34, y.y - 72, 0.7], [y.x + 54, y.y - 76, 1.0], [y.x + 76, y.y - 80, 1.3]].forEach(([x, yy, sc]) => keep(this.add.image(x, yy, 'dust').setScale(sc).setAlpha(0.8).setDepth(22)));
+    } else if (p === 'cheer') {
+      place([[300, 19, false, -6], [370, 19, false, 0], [690, 19, true, 0], [760, 19, true, -6]]);
+      y.setFrame(18);
+      let seed = 3; const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+      for (let i = 0; i < 60; i++) keep(this.add.rectangle(200 + rnd() * 640, 200 + rnd() * 170, 6, 4, [0xff6f9f, 0xffd94a, 0x7fd8ff, 0x9dff8a, 0xc59bff][i % 5]).setAngle(rnd() * 180).setDepth(8));
+    } else if (p === 'jump') {
+      place([[300, 15, false, -44], [370, 11, false, -30], [690, 11, true, -36], [760, 15, true, -46]]);
+      y.setFrame(10); y.y = gy - 40;
+      [300, 370, 450, 690, 760].forEach((x) => keep(this.add.image(x, gy - 4, 'dust').setScale(0.7).setAlpha(0.6).setDepth(4)));
+    } else if (p === 'heart') {
+      place([[310, 1, false, 0], [380, 1, false, 0], [680, 1, true, 0], [750, 1, true, 0]]);
+      y.setFrame(0);
+      keep(txt(this, 452, 330, '♥', 150, '#ff8fb8').setOrigin(0.5).setAlpha(0.45).setDepth(4.6));
+      [[310, 360], [380, 360], [680, 360], [750, 360], [430, 300], [480, 290]].forEach(([x, yy], i) => keep(txt(this, x, yy, '♥', 22, ['#ff5f8f', '#ff9fbf', '#ffffff'][i % 3], { stroke: '#7a2a52', strokeThickness: 4 }).setOrigin(0.5).setDepth(8)));
+    }
+  }
+  async groupPhoto(y, ss, guests, ban) {
+    await this.say(D.bdp1);
+    const gy = this.gy;
+    if (ban) ban.setVisible(false);
+    let pose = 'skill', name = '';
+    try { name = localStorage.getItem('ssw_name') || ''; } catch (e) {}
+    for (;;) {
+      this.setPose(y, ss, pose);
+      if (window.PhotoSetup) { const r = await window.PhotoSetup.open(pose, name, (pp) => { pose = pp; this.setPose(y, ss, pp); }); pose = r.pose; name = r.name; }
+      try { if (name) localStorage.setItem('ssw_name', name); } catch (e) {}
+      Sound.sfx('rush');
+      await this.wait(300);
+      // 찰칵: 대사창 숨기고 캡처
+      this.scene.setVisible(false, 'UI');
+      const cam = this.cameras.main; cam.setZoom(1.5); cam.centerOn(530, 358); if (ban) ban.setVisible(false);
+      await this.wait(80);
+      const shot = await new Promise((r) => this.game.renderer.snapshot((img) => r(img && img.src)));
+      this.scene.setVisible(true, 'UI');
+      cam.setZoom(1); cam.centerOn(W / 2, H / 2);
+      Sound.sfx('shutter'); this.cameras.main.flash(500, 255, 255, 255);
+      const ck = txt(this, W / 2, 230, '찰칵!', 40, '#ffffff', { fontFamily: FONTB, stroke: '#2a1c40', strokeThickness: 8 }).setOrigin(0.5).setDepth(40);
+      this.tweens.add({ targets: ck, alpha: 0, y: 210, duration: 900, delay: 400, onComplete: () => ck.destroy() });
+      await this.wait(900);
+      let act = 'next';
+      if (window.Photo && shot) act = await window.Photo.open(shot, name);
+      if (act !== 'again') break;
+    }
+    if (this.poseObjs) this.poseObjs.forEach((o) => { this.tweens.killTweensOf(o); o.destroy(); }); this.poseObjs = [];
+    ss.forEach((s) => { s.y = gy; s.shadowY = undefined; s.lb.setVisible(true); s.lb.x = s.x; s.setFlipX(s.x > 450); s.play('soong_idle'); });
+    y.y = gy; y.shadowY = undefined; y.play('yuna_idle'); y.setFrame(0); if (ban) ban.setVisible(true);
+    await this.say(D.bdp2);
+    await this.wait(400);
+  }
+  async goHome(y, ss) {
+    await this.say(D.home0);
+    y.setFlipX(false); y.play('yuna_walk');
+    this.tweens.add({ targets: y, x: 1040, duration: 1500 });
+    ss.forEach((s) => { s.play('soong_walk'); s.setFlipX(false); this.tweens.add({ targets: [s, s.lb], x: '+=330', duration: 1500 }); });
+    await this.wait(900);
+    this.cameras.main.fadeOut(600, 0, 0, 0);
+    await this.wait(800);
+    // 유나 방 (문은 오른쪽)
+    this.bgImg.setTexture('bg_room').setPosition(0, 0);
+    this.tweens.killTweensOf([y].concat(ss, ss.map((s) => s.lb)));
+    y.x = 1000; y.setFlipX(true); ss.forEach((s, i) => { s.x = 1060 + i * 50; s.lb.x = s.x; s.lb.setY(this.gy - 92); });
+    this.cameras.main.fadeIn(600, 0, 0, 0);
+    Sound.sfx('select');
+    await this.walk(y, 430, 1600); y.setFlipX(true);
+    const xs = [560, 620, 680, 740];
+    await Promise.all(ss.map((s, i) => new Promise((r) => { s.play('soong_walk'); s.setFlipX(true);
+      this.tweens.add({ targets: [s, s.lb], x: xs[i], duration: 1500 + i * 120, onComplete: () => { s.play('soong_idle'); r(); } }); })));
+    y.setFlipX(false);
+    await this.say(D.home1);
+  }
+  applyDeco(d) {
+    d = Object.assign({ theme: 'pink', cake: 'berry', bannerText: 'HAPPY BIRTHDAY' }, d || {});
+    this.deco = d;
+    if (this.cakeImg && this.cakeImg.active) this.cakeImg.setTexture('cake_' + d.cake);
+    if (this.decoObjs) this.decoObjs.forEach((o) => { this.tweens.killTweensOf(o); if (o.destroy) o.destroy(); });
+    const objs = this.decoObjs = []; const keep = (o) => { objs.push(o); return o; };
+    const TH = { pink: [0xff8fb1, 0xffc2d4, 0xff6f9f, 0x7a2a52], sky: [0x8fd3ff, 0xc6ecff, 0x5fb0ff, 0x1f5a8a], yellow: [0xffd94a, 0xfff0a0, 0xffb347, 0x8a5a10],
+      purple: [0xc59bff, 0xe2cfff, 0x9f7fff, 0x4a2a7a], mint: [0x7fe8c8, 0xc8fff0, 0x4fcfa8, 0x1f6a52], rainbow: [0xff6f6f, 0xffd94a, 0x7fe08a, 0x7fc8ff, 0xc59bff, 0x7a2a52] }[d.theme] || [0xff8fb1, 0xffc2d4, 0xff6f9f, 0x7a2a52];
+    const pal = TH.slice(0, -1), ink = TH[TH.length - 1];
+    // 풍선
+    [[64, 190], [92, 170], [40, 168], [118, 200], [882, 160], [910, 138], [858, 142], [934, 176]].forEach(([x, yy], i) => {
+      const b = keep(this.add.image(x, yy, 'balloon').setOrigin(0.5, 0).setScale(3).setTint(pal[i % pal.length]).setDepth(2).setAngle((i % 3 - 1) * 6));
+      this.tweens.add({ targets: b, y: yy - 8, duration: 900 + (i % 4) * 160, yoyo: true, repeat: -1, ease: 'Sine.inOut' }); });
+    // 깃발 가랜드
+    const g = keep(this.add.graphics().setDepth(2));
+    const curve = new Phaser.Curves.QuadraticBezier(new Phaser.Math.Vector2(190, 40), new Phaser.Math.Vector2(480, 112), new Phaser.Math.Vector2(770, 40));
+    g.lineStyle(3, 0x6a4a3a, 1); curve.draw(g, 40);
+    const fl = pal.concat([0xffffff]);
+    for (let i = 1; i < 15; i++) { const p = curve.getPoint(i / 15); const x = Math.round(p.x), yy = Math.round(p.y);
+      g.fillStyle(0x3a2430, 1).fillTriangle(x - 13, yy, x + 13, yy, x, yy + 28); g.fillStyle(fl[i % fl.length], 1).fillTriangle(x - 10, yy + 2, x + 10, yy + 2, x, yy + 23); }
+    // 현수막
+    const bt = (d.bannerText || '').trim().slice(0, 16);
+    if (bt) {
+      const inkHex = '#' + ink.toString(16).padStart(6, '0');
+      const t = keep(txt(this, 503, 32, bt, 20, '#ffffff', { fontFamily: FONTB, stroke: inkHex, strokeThickness: 5 }).setOrigin(0.5).setDepth(4));
+      const w = Math.max(120, t.width + 40), bg = keep(this.add.graphics().setDepth(3.9));
+      bg.fillStyle(ink, 1).fillRect(503 - w / 2 - 3, 13, w + 6, 40);
+      bg.fillStyle(pal[0], 1).fillRect(503 - w / 2, 16, w, 34);
+      bg.fillStyle(ink, 1).fillTriangle(503 - w / 2 - 3, 13, 503 - w / 2 - 22, 33, 503 - w / 2 - 3, 53).fillTriangle(503 + w / 2 + 3, 13, 503 + w / 2 + 22, 33, 503 + w / 2 + 3, 53);
+      bg.fillStyle(0xffffff, 0.8); for (let x = 503 - w / 2 + 8; x < 503 + w / 2 - 4; x += 14) { bg.fillRect(x, 18, 4, 3); bg.fillRect(x, 45, 4, 3); }
+    }
+  }
+  async dressStep(ss) {
+    const looks = (G.state.looks && G.state.looks.length === 4) ? G.state.looks.map((l) => Object.assign({}, l)) : [{ head: 'hat' }, { head: 'bow', face: 'blush' }, { head: 'flower' }, { head: 'crown', neck: 'bowtie' }];
+    ss.forEach((s, i) => this.dressSoong(s, looks[i]));
+    const cam = this.cameras.main; cam.setBounds(0, 0, W, H);
+    const focus = (i) => { const s = ss[i]; cam.zoomTo(2, 260, 'Sine.easeInOut', true); cam.pan(s.x, this.gy - 70, 260, 'Sine.easeInOut', true);
+      ss.forEach((o, k) => { o.setAlpha(k === i ? 1 : 0.55); }); ss[i].play('soong_win'); this.time.delayedCall(500, () => ss[i].play('soong_idle')); };
+    if (window.Dress) {
+      const res = await window.Dress.open(looks, (lk, sel) => { ss.forEach((s, i) => this.dressSoong(s, lk[i])); focus(sel); }, (sel) => focus(sel));
+      res.forEach((l, i) => { looks[i] = l; this.dressSoong(ss[i], l); });
+    }
+    ss.forEach((o) => o.setAlpha(1));
+    cam.zoomTo(1, 300, 'Sine.easeInOut', true); cam.pan(W / 2, H / 2, 300, 'Sine.easeInOut', true);
+    await this.wait(350);
+    G.state.looks = looks;
+  }
+  // 숭숭이 한 마리 꾸미기 (머리/얼굴/목/손)
+  dressSoong(s, look) { dressLook(this, s, look); }
+  soongAcc(s, type, i) {
+    if (s.hat) { s.hat.destroy(); s.hat = null; }
+    const A = { hat: ['hat', 2, i % 2 ? 8 : -8, 0, 5], crown: ['crown', 1.3, 0, 0, 5], bow: ['bow', 2, 18, 9, 7], flower: ['flowercrown', 1.8, 0, 0, 5], glasses: ['glasses', 1.5, 0, 0, 23] }[type];
+    if (!A) return;
+    s.hat = this.add.image(s.x, s.y, A[0]).setOrigin(0.5, 1).setScale(A[1]).setDepth((s.depth || 5) + 1); s.hat.baseAngle = A[2]; s.hatDx = A[3]; s.hatSink = A[4]; fitHat(s);
+  }
+  partyHat(o, sc, ang, dx, sink) { o.hat = this.add.image(o.x, o.y, 'hat').setOrigin(0.5, 1).setScale(sc).setDepth((o.depth || 0) + 1); o.hat.baseAngle = ang; o.hatDx = dx || 0; o.hatSink = sink == null ? 3 : sink; fitHat(o); return o.hat; }
+  async birthday(y, ss) {
+    const gy = this.gy, cx = 567, ty = 382;
+    // 1) 유나가 바나나 사러 나감
+    y.setFlipX(false); y.play('yuna_walk');
+    await new Promise((r) => this.tweens.add({ targets: y, x: 1020, duration: 1600, onComplete: r }));
+    Sound.sfx('select'); y.setVisible(false);
+    await this.wait(500);
+    // 2) 숭숭이들의 작전 회의
+    ss.forEach((s) => { s.setFlipX(false); s.play('soong_idle'); });
+    await this.say(D.sp1);
+    const xs = [660, 720, 780, 840];
+    ss.forEach((s, i) => { s.play('soong_walk'); this.tweens.add({ targets: [s, s.lb], x: xs[i], duration: 700, onComplete: () => { s.play('soong_idle'); s.setFlipX(true); } }); });
+    await this.wait(800);
+    // 3) 꾸미기 (유저가 숭숭이들 대신 고른다): 케이크는 처음부터 테이블 위에
+    const cake = this.cakeImg = this.add.image(cx, ty, 'cake_berry').setOrigin(0.5, 1).setScale(2).setDepth(4);
+    ss.forEach((s) => { s.setDepth(5); s.lb.setDepth(5).setY(gy - 104); });
+    this.applyDeco(this.deco);
+    if (window.Deco) { const d = await window.Deco.open(this.deco, (dd) => this.applyDeco(dd)); this.applyDeco(d); G.state.deco = d; }
+    // 숭숭이 꾸미기 (한 마리씩)
+    await this.say(D.sp1b);
+    await this.dressStep(ss);
+    // 완성! 숭숭이 모션
+    Sound.sfx('levelup'); Sound.monkey(1, true); this.confettiBurst(480, 300, 60);
+    ss.forEach((s, i) => this.time.delayedCall(i * 120, () => { s.play('soong_win'); this.tweens.add({ targets: s, y: gy - 26, duration: 220, yoyo: true, repeat: 2, ease: 'Quad.out' }); }));
+    await this.wait(1300);
+    ss.forEach((s) => s.play('soong_idle'));
+    await this.say(D.sp2);
+    // 촛불 켜기
+    const flames = [-12, 0, 12].map((fx) => { const f = this.add.image(cx + fx, ty - 61, 'flame').setOrigin(0.5, 1).setScale(0).setDepth(21);
+      this.tweens.add({ targets: f, scale: 2, duration: 200, onComplete: () => this.tweens.add({ targets: f, scaleY: 2.4, scaleX: 1.7, duration: 160 + Math.random() * 80, yoyo: true, repeat: -1 }) }); return f; });
+    Sound.sfx('puff');
+    const glow = this.add.ellipse(cx, ty - 70, 70, 40, 0xffd27a, 0.22).setDepth(21).setBlendMode(Phaser.BlendModes.ADD);
+    this.tweens.add({ targets: glow, alpha: 0.12, duration: 300, yoyo: true, repeat: -1 });
+    // 5) 숨기 + 불 끄기
+    await this.say(D.sp3);
+    const dark = this.add.rectangle(0, 0, W, H, 0x0c0818, 0).setOrigin(0).setDepth(20);
+    Sound.sfx('select'); this.tweens.add({ targets: dark, fillAlpha: 0.72, duration: 300 });
+    await this.wait(1400);
+    // 6) 유나 귀가
+    Sound.sfx('select');
+    y.setVisible(true); y.x = 1010; y.setFlipX(true); y.play('yuna_walk');
+    await new Promise((r) => this.tweens.add({ targets: y, x: 440, duration: 1700, onComplete: r }));
+    y.play('yuna_idle');
+    await this.say(D.sp4);
+    // 7) 짜잔!
+    this.tweens.add({ targets: dark, fillAlpha: 0, duration: 120 });
+    Sound.sfx('levelup'); this.cameras.main.flash(400, 255, 250, 235);
+    y.setFlipX(false); y.setDepth(5);
+    y.hat = this.add.image(y.x, y.y, 'tiara').setOrigin(0.5, 1).setScale(2.1).setDepth(6); y.hat.baseAngle = -8; y.hatSink = 6; y.hatDx = 1;
+    const twinkle = () => { if (!y.hat || !y.hat.active) return; const st = this.add.image(y.hat.x + Phaser.Math.Between(-24, 24), y.hat.y - Phaser.Math.Between(10, 30), 'star').setDepth(7).setScale(0.5).setAlpha(0);
+      this.tweens.add({ targets: st, alpha: 1, scale: 0.9, angle: 90, duration: 300, yoyo: true, onComplete: () => st.destroy() }); };
+    this.time.addEvent({ delay: 700, loop: true, callback: twinkle });
+    this.confettiBurst(480, 300, 90); this.confettiBurst(200, 320, 40); this.confettiBurst(760, 320, 40);
+    ss.forEach((s) => s.play('soong_win')); Sound.monkey(1, true);
+    Sound.bgm('bday');
+    await this.say(D.bd4a);
+    ss.forEach((s) => s.play('soong_idle'));
+    this.dark = dark;
+    await this.say(D.bd3);
+    await this.say(D.bd4);
+    ss.forEach((s) => s.play('soong_win')); Sound.monkey(0.9, true);
+    await this.wait(500);
+    ss.forEach((s) => s.play('soong_idle'));
+    // 촛불 끄기 (연타 미니게임)
+    await this.walk(y, cx - 70, 500);
+    y.setFlipX(false);
+    // 숭숭이들도 케이크 둘레로
+    const around = [[400, false], [345, false], [650, true], [710, true]];
+    await Promise.all(ss.map((s, i) => new Promise((r) => { s.play('soong_walk'); s.setFlipX(s.x > around[i][0]);
+      this.tweens.add({ targets: [s, s.lb], x: around[i][0], duration: 600, onComplete: () => { s.setFlipX(around[i][1]); s.play('soong_idle'); r(); } }); })));
+    await this.say(D.bd5);
+    Sound.sfx('select'); this.tweens.add({ targets: dark, fillAlpha: 0.6, duration: 400 });
+    await this.wait(500);
+    await this.candleBlow(y, flames, glow, ss);
+    this.tweens.add({ targets: dark, fillAlpha: 0, duration: 300 });
+    await this.wait(600);
+    // 팡파레
+    Sound.sfx('crystal'); this.cameras.main.flash(400, 255, 255, 255); this.cameras.main.shake(200, 0.004);
+    for (let i = 0; i < 6; i++) this.time.delayedCall(i * 260, () => { this.confettiBurst(120 + Math.random() * 720, 260 + Math.random() * 80, 45); Sound.sfx('poof');
+      this.add.sprite(140 + Math.random() * 680, 120 + Math.random() * 120, 'spark').setScale(3).setDepth(29).play('spark').once('animationcomplete', function () { this.destroy(); }); });
+    const ban = txt(this, W / 2, -60, 'HAPPY BIRTHDAY!', 40, '#ffe14a', { fontFamily: FONTB, stroke: '#7a2a52', strokeThickness: 10 }).setOrigin(0.5).setDepth(31);
+    this.tweens.add({ targets: ban, y: 74, duration: 900, ease: 'Bounce.out' });
+    this.tweens.add({ targets: ban, angle: { from: -3, to: 3 }, duration: 700, yoyo: true, repeat: -1, delay: 900 });
+    ss.forEach((s) => s.play('soong_win')); Sound.monkey(1, true);
+    y.anims.stop(); y.setFrame(18);
+    await this.wait(1600);
+    ss.forEach((s) => s.play('soong_idle')); y.setFrame(0);
+    await this.say(D.bd6);
+    ss.forEach((s) => s.play('soong_win'));
+    await this.wait(900);
+    await this.groupPhoto(y, ss, [], ban);
+    // 마무리 카드
+    this.cameras.main.fadeOut(1200, 0, 0, 0);
+    await this.wait(1400);
+    this.children.list.slice().forEach((o) => { if (o !== this.conf) o.setVisible(false); });
+    this.cameras.main.resetFX(); this.cameras.main.setBackgroundColor('#140c20');
+    const card = [
+      txt(this, W / 2, 190, 'HAPPY BIRTHDAY', 48, '#ffe14a', { fontFamily: FONTB, stroke: '#7a2a52', strokeThickness: 10 }).setOrigin(0.5),
+      txt(this, W / 2, 252, '2026. 12. 20', 24, '#ffffff').setOrigin(0.5),
+      txt(this, W / 2, 292, '언제나 숭숭이들이 함께할게요', 18, '#e6d6ff').setOrigin(0.5),
+      txt(this, W / 2, 470, 'A-NA BIRTHDAY EDITION · SOONG SOONG WORLD', 13, '#a898c8').setOrigin(0.5),
+    ].map((t) => t.setDepth(40).setAlpha(0));
+    const minis = [400, 450, 510, 560].map((x, i) => { const s = this.add.sprite(x, 420, 'soong', 0).setOrigin(0.5, 62 / 64).setScale(1.2).setDepth(40).setAlpha(0).play('soong_win');
+      const h = this.partyHat(s, 1.6, i % 2 ? 8 : -8, 0, 5); h.setDepth(41); this.tweens.add({ targets: [s], y: '-=14', duration: 320, yoyo: true, repeat: -1, delay: i * 140, ease: 'Quad.out' }); return [s, h]; }).flat();
+    this.cameras.main.fadeIn(800, 0, 0, 0);
+    this.tweens.add({ targets: card.concat(minis), alpha: 1, duration: 900 });
+    this.time.delayedCall(600, () => this.confettiBurst(480, 120, 70));
+    await this.wait(4800);
+    this.cameras.main.fadeOut(1200, 0, 0, 0);
+    await this.wait(1400);
+  }
   async epilogue() {
     Sound.bgm('ending');
     const y = this.actor('yuna', 560, this.gy, 1.6); y.setFlipX(true);
@@ -282,17 +569,60 @@ class StoryScene extends Phaser.Scene {
     });
     await this.wait(1000);
     await this.say(D.epi3);
-    // 함께 걸어간다
-    y.setFlipX(false); y.play('yuna_walk');
-    this.tweens.add({ targets: y, x: 1300, duration: 5200 });
-    ss.forEach((s, i) => { s.setFlipX(false); s.play('soong_walk'); this.tweens.add({ targets: [s, s.lb], x: '+=' + 760, duration: 5200, delay: 120 * i }); });
-    await this.wait(2800);
-    this.cameras.main.fadeOut(2200, 0, 0, 0);
-    await this.wait(2400);
+    await this.goHome(y, ss);
+    await this.birthday(y, ss);
     G.state.cleared = true; G.save();
     this.scene.start('Result');
   }
 }
+const HEADTOP = {"soong":{"0":[0.1,17],"1":[-0.6,19],"2":[-0.7,18],"3":[-0.5,16],"4":[0.3,16],"5":[0.3,16],"6":[1.0,15],"7":[0.5,15],"8":[0.8,15],"9":[-0.3,17],"10":[0.8,16],"11":[0.6,14],"12":[2.1,20],"13":[1.9,20],"14":[1.2,20],"15":[-1.4,16],"16":[0.4,17],"17":[-0.3,30],"18":[-0.4,17],"19":[-0.9,14],"20":[-0.4,16],"21":[-0.8,18]},"yuna":{"0":[0.0,16],"1":[-0.8,16],"2":[-0.9,16],"3":[0.2,17],"4":[0.2,17],"5":[0.4,16],"6":[2.9,14],"7":[0.9,16],"8":[2.0,14],"9":[0.8,21],"10":[0.4,17],"11":[0.3,21],"12":[0.2,17],"13":[-0.2,16],"14":[0.3,16],"15":[-2.2,14],"16":[0.6,21],"17":[0.3,26],"18":[0.1,4],"19":[0.0,17]},"bslime":{"0":[-1.6,8],"1":[-1.4,8],"2":[-1.6,8],"3":[-1.6,8]},"bsoong":{"0":[0.1,17],"1":[-0.6,19],"2":[-0.7,18],"3":[-0.5,16],"4":[0.3,16],"5":[0.3,16],"6":[1.0,15],"7":[0.5,15],"8":[0.8,15],"9":[-0.3,17],"10":[0.8,16],"11":[0.6,14],"12":[2.1,20],"13":[1.9,20],"14":[1.2,20],"15":[-1.4,16],"16":[0.4,17],"17":[-0.3,30],"18":[-0.4,17],"19":[-0.9,14],"20":[-0.4,16],"21":[-0.8,18]}};
+// 모자/왕관을 캐릭터 머리 꼭대기에 맞춰 붙인다 (프레임마다 머리 위치가 달라서 표로 맞춤)
+function fitHat(o) {
+  const h = o.hat; if (!h || !h.active) return;
+  const t = HEADTOP[o.texture.key]; const fr = t && t[o.frame.name];
+  const fl = o.flipX ? -1 : 1;
+  if (fr) {
+    h.x = o.x + (fr[0] + (o.hatDx || 0)) * fl * Math.abs(o.scaleX);
+    h.y = o.y + (fr[1] - o.frame.height * o.originY + (o.hatSink == null ? 4 : o.hatSink)) * o.scaleY;
+  } else { h.x = o.x; h.y = o.y + (o.hatDy || 0); }
+  if (h.baseAngle != null) h.angle = h.baseAngle * fl;
+  h.setVisible(o.visible); h.alpha = o.alpha;
+}
+const EYES = { soong: {"0":[5.4,36.9],"1":[1.0,38.5],"2":[-3.2,37.4],"3":[8.5,37.5],"4":[8.7,35.7],"5":[9.6,37.0],"6":[12.0,35.5],"7":[8.8,34.2],"8":[9.4,33.4],"9":[4.8,36.5],"10":[7.5,36.8],"11":[8.6,36.1],"12":[13.3,39.7],"13":[13.8,41.2],"14":[14.1,39.3],"15":[5.3,27.9],"16":[3.9,36.9],"17":[6.7,51.5],"18":[2.2,31.4],"19":[1.5,27.0],"20":[6.9,29.8]} };
+// 숭숭이 액세서리 여러 개를 머리(또는 눈) 위치 기준으로 붙인다
+function fitAccs(o) {
+  if (!o.accs) return;
+  const t = HEADTOP[o.texture.key]; const fr = (t && t[o.frame.name]) || [0, 17];
+  const fl = o.flipX ? -1 : 1;
+  const sx = Math.abs(o.scaleX);
+  o.accs.forEach((a) => { const h = a.img; if (!h || !h.active) return;
+    if (a.base) h.setScale(a.base * sx);
+    if (a.anchor === 'eyes') {
+      const e = EYES[o.texture.key] && EYES[o.texture.key][o.frame.name];
+      if (!e) { h.setVisible(false); return; }
+      h.x = o.x + (e[0] + a.dx) * fl * sx;
+      h.y = o.y + (e[1] - o.frame.height * o.originY + a.sink) * o.scaleY;
+      h.angle = (a.ang || 0) * fl; h.setVisible(o.visible); h.alpha = o.alpha; return;
+    }
+    h.x = o.x + (fr[0] + a.dx) * fl * sx;
+    h.y = o.y + (fr[1] - o.frame.height * o.originY + a.sink) * o.scaleY;
+    h.angle = (a.ang || 0) * fl; if (a.flip) h.setFlipX(o.flipX);
+    h.setVisible(o.visible); h.alpha = o.alpha; });
+}
+function dressLook(scene, s, look) {
+  if (s.accs) s.accs.forEach((a) => a.img.destroy()); s.accs = [];
+  if (s.hat) { s.hat.destroy(); s.hat = null; }
+  const D0 = (s.depth || 5) + 1;
+  const add = (key, sc, dx, sink, ang, opt) => { const eyes = opt && opt.eyes; const img = scene.add.image(s.x, s.y, key).setOrigin(0.5, eyes ? 0.5 : 1).setScale(sc).setDepth(D0 + ((opt && opt.back) ? -0.5 : 0)); if (opt && opt.tint) img.setTint(opt.tint);
+    s.accs.push({ img, dx, sink, ang, flip: opt && opt.flip, anchor: eyes ? 'eyes' : null, base: sc / 1.35 }); };
+  const L = look || {};
+  ({ hat: () => add('hat', 2, 0, 5, -8), crown: () => add('crown', 1.3, 0, 5, 0), bow: () => add('bow', 2, 9, 7, 18), flower: () => add('flowercrown', 1.8, 0, 5, 0), pin: () => add('a_hairpin', 2, 9, 9, 0) }[L.head] || (() => {}))();
+  ({ glasses: () => add('glasses', 1.5, 0, 0, 0, { eyes: true, flip: true }), specs: () => add('a_specs', 1.5, 0, 0, 0, { eyes: true, flip: true }), blush: () => add('a_blush', 1.4, 0, 4, 0, { eyes: true }) }[L.face] || (() => {}))();
+  ({ bowtie: () => add('a_bowtie', 1.6, 0, 33, 0), scarf: () => add('a_scarf', 1.5, 1, 34, 0, { flip: true }), necklace: () => add('a_necklace', 1.5, 0, 33, 0) }[L.neck] || (() => {}))();
+  ({ balloon: () => add('balloon', 2.2, 15, 36, 6, { tint: 0xff8fb1, back: true }), gift: () => add('a_gift', 1.8, 12, 44, 0), flag: () => add('a_flag', 1.8, 15, 40, 0, { flip: true }), plush: () => add('g_miniplush', 0.9, -13, 45, 0) }[L.hand] || (() => {}))();
+  fitAccs(s);
+}
+
 function ui_paused(scene) { const ui = scene.scene.get('UI'); return ui && ui.paused; }
 
 // ---------------------------------------------------------------- Result
@@ -302,46 +632,33 @@ class ResultScene extends Phaser.Scene {
     const ui = this.scene.get('UI'); ui.setMode('result'); this.scene.bringToTop('UI');
     Sound.bgm('ending');
     const cam = this.cameras.main; cam.fadeIn(1200, 0, 0, 0);
-    this.add.image(-330, 0, 'bg_forest').setOrigin(0);
-    const dim = this.add.graphics(); dim.fillStyle(0x0c0614, 0.35); dim.fillRect(0, 0, W, H);
-    // THE END 연출
-    const end = txt(this, W / 2, 70, 'THE END', 44, '#ffe14a', { fontFamily: FONTB, stroke: '#4a1f6b', strokeThickness: 10 }).setOrigin(0.5);
-    txt(this, W / 2, 116, '현실 세계로 귀환 성공!', 22, '#ffffff').setOrigin(0.5);
-    txt(this, W / 2, 146, '전설의 분신술사 유나, 그리고 숭숭이들의 모험은 계속된다.', 16, '#f0d8ff').setOrigin(0.5);
-    const gy = 444;
-    const y = this.add.sprite(230, gy, 'yuna', 18).setOrigin(0.5, 82 / 84).setScale(2.2);
-    this.tweens.add({ targets: y, y: gy - 10, duration: 500, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
-    [100, 160, 300, 360].forEach((x, i) => {
-      const s = this.add.sprite(x, gy, 'soong', 18).setOrigin(0.5, 62 / 64).setScale(1.7).play('soong_win');
-      this.tweens.add({ targets: s, y: gy - 22, duration: 320, yoyo: true, repeat: -1, delay: i * 140, ease: 'Quad.out' });
-    });
-    const g = this.add.graphics(); panel(g, 500, 180, 420, 250, 0x2a1c40, 0.9);
-    txt(this, 710, 206, 'GAME CLEAR!', 33, '#ffe14a', { fontFamily: FONTB }).setOrigin(0.5);
-    const s = G.state || G.fresh();
-    const ms = s.playMs || 0; const mm = Math.floor(ms / 60000); const ss2 = Math.floor(ms / 1000) % 60;
-    const rows = [['최종 레벨', 'Lv.' + s.level], ['플레이 시간', mm + '분 ' + String(ss2).padStart(2, '0') + '초'], ['처치한 몬스터', s.kills + '마리'], ['사용한 스킬', s.skillsUsed + '회'], ['초능력 결정', s.crystals + ' / 3']];
-    rows.forEach((r, i) => {
-      txt(this, 530, 244 + i * 32, r[0], 22, '#d9c8ef');
-      txt(this, 890, 244 + i * 32, r[1], 22, '#ffffff').setOrigin(1, 0);
-    });
-    ['crystal_g', 'crystal_o', 'crystal_p'].forEach((c, i) => this.add.sprite(680 + i * 30, 412, c).play(c).setScale(1));
+    this.add.image(0, 0, 'bg_room').setOrigin(0);
+    const dim = this.add.graphics(); dim.fillStyle(0x0c0614, 0.45); dim.fillRect(0, 0, W, H);
+    // THE END + 생일 마무리
+    txt(this, W / 2, 70, 'THE END', 44, '#ffe14a', { fontFamily: FONTB, stroke: '#4a1f6b', strokeThickness: 10 }).setOrigin(0.5);
+    txt(this, W / 2, 118, 'HAPPY BIRTHDAY!', 26, '#ffffff', { fontFamily: FONTB, stroke: '#7a2a52', strokeThickness: 6 }).setOrigin(0.5);
+    txt(this, W / 2, 152, '숭숭 월드에서 돌아온 유나와 숭숭이들의 생일 파티 끝!', 16, '#f0d8ff').setOrigin(0.5);
+    const gy = 430;
+    const y = this.add.sprite(480, gy, 'yuna', 18).setOrigin(0.5, 82 / 84).setScale(2.2);
+    y.hat = this.add.image(0, 0, 'tiara').setOrigin(0.5, 1).setScale(2.6); y.hat.baseAngle = -8; y.hatSink = 6; y.hatDx = 1;
+    this.tweens.add({ targets: y, y: '-=10', duration: 500, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+    const looks = (G.state && G.state.looks) || [{ head: 'hat' }, { head: 'hat' }, { head: 'hat' }, { head: 'hat' }];
+    const sp = [[250, false], [340, false], [620, true], [710, true]].map(([x, fl], i) => {
+      const s = this.add.sprite(x, gy, 'soong', 18).setOrigin(0.5, 62 / 64).setScale(1.7).setFlipX(fl).play('soong_win'); s.setDepth(1);
+      dressLook(this, s, looks[i]);
+      this.tweens.add({ targets: s, y: '-=22', duration: 320, yoyo: true, repeat: -1, delay: i * 140, ease: 'Quad.out' });
+      return s; });
+    this.events.on('update', () => { fitHat(y); sp.forEach(fitAccs); });
     const mkBtn = (x, label, fn) => {
-      const bg = this.add.graphics(); panel(bg, x - 110, 450, 220, 46, 0x40285e, 1);
-      const t = txt(this, x, 473, label, 22, '#ffffff').setOrigin(0.5);
-      const z = this.add.zone(x, 473, 220, 46).setInteractive({ useHandCursor: true }).on('pointerdown', () => { Sound.sfx('ok'); fn(); });
+      const bg = this.add.graphics(); panel(bg, x - 110, 468, 220, 46, 0x40285e, 1);
+      const t = txt(this, x, 491, label, 22, '#ffffff').setOrigin(0.5);
+      const z = this.add.zone(x, 491, 220, 46).setInteractive({ useHandCursor: true }).on('pointerdown', () => { Sound.sfx('ok'); fn(); });
       return { t, z };
     };
     const again = () => { G.newGame(); cam.fadeOut(400); this.time.delayedCall(420, () => this.scene.start('Story', { mode: 'prologue' })); };
     const title = () => { cam.fadeOut(400); this.time.delayedCall(420, () => this.scene.start('Title')); };
-    mkBtn(590, '처음부터 다시 하기', again); mkBtn(830, '타이틀로 돌아가기', title);
-    // 클리어 인증서
-    const s0 = Object.assign({}, s);
-    const cb = this.add.graphics(); panel(cb, 110, 470, 250, 50, 0xb88a10, 1, 0x1a1026, 0xffe14a);
-    const ct = txt(this, 235, 495, '★ 클리어 인증서 받기', 22, '#ffffff', { fontFamily: FONTB, stroke: '#5a3a00', strokeThickness: 5 }).setOrigin(0.5);
-    this.tweens.add({ targets: ct, scale: 1.06, duration: 500, yoyo: true, repeat: -1 });
-    this.add.zone(235, 495, 250, 50).setInteractive({ useHandCursor: true }).on('pointerdown', () => { Sound.sfx('ok'); window.Cert && Cert.open(s0); });
-    this.time.delayedCall(2600, () => { if (this.scene.isActive() && window.Cert && !Cert.isOpen()) Cert.open(s0); });
-    this.onKey = (k) => { if (window.Cert && Cert.isOpen()) return; if (k === 'ok') title(); };
+    mkBtn(360, '처음부터 다시 하기', again); mkBtn(600, '타이틀로 돌아가기', title);
+    this.onKey = (k) => { if (k === 'ok') title(); };
     ui.events.on('nav', this.onKey); this.events.once('shutdown', () => ui.events.off('nav', this.onKey));
     G.clearSave();
   }

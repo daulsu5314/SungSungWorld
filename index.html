@@ -47,20 +47,64 @@ html, body { margin: 0; height: 100%; background: #140c20; overflow: hidden; tou
 #keys .row small { color: #a898c8; }
 #keys button { display: block; margin: 18px auto 0; min-height: 46px; padding: 10px 30px; font: 18px 'Galmuri11 Bold', 'Galmuri11', sans-serif; color: #2a1040; background: #ffe14a; border: 0; box-shadow: 0 4px 0 #b88a10, 0 0 0 3px #1a1026; cursor: pointer; }
 #keys button:focus-visible { outline: 3px solid #9fe8ff; outline-offset: 4px; }
-#cert { display: none; position: fixed; inset: 0; z-index: 30; background: rgba(12, 6, 20, 0.9); color: #fff; font: 14px/1.5 'Galmuri11', sans-serif; align-items: center; justify-content: center; padding: 12px; overflow: auto; }
-#cert.on { display: flex; }
-#cert .box { background: #2a1c40; border: 3px solid #ffd23a; box-shadow: 0 0 0 3px #1a1026; padding: 16px; width: min(100%, 760px); max-height: 100%; overflow: auto; }
-#cert h1 { margin: 0 0 10px; text-align: center; font: 20px 'Galmuri11 Bold', 'Galmuri11', sans-serif; color: #ffe14a; }
-#cert label { display: flex; gap: 10px; align-items: center; justify-content: center; flex-wrap: wrap; margin-bottom: 10px; }
-#cert input { font: 16px 'Galmuri11', sans-serif; padding: 8px 10px; width: min(260px, 70vw); background: #f4ecff; color: #2a1040; border: 0; box-shadow: 0 0 0 2px #1a1026; }
-#cert input:focus-visible, #cert button:focus-visible { outline: 3px solid #9fe8ff; outline-offset: 2px; }
-#cert img { display: block; width: 100%; height: auto; image-rendering: pixelated; box-shadow: 0 0 0 2px #1a1026; }
-#cert canvas { display: none; }
-#cert .btns { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 12px; }
-#cert button { min-height: 44px; padding: 8px 18px; font: 16px 'Galmuri11 Bold', 'Galmuri11', sans-serif; color: #2a1040; background: #ffe14a; border: 0; box-shadow: 0 4px 0 #b88a10, 0 0 0 3px #1a1026; cursor: pointer; }
-#cert button.alt { background: #d9c8ef; box-shadow: 0 4px 0 #8a76b0, 0 0 0 3px #1a1026; }
-#cert #certMsg { min-height: 1.5em; margin: 10px 0 0; text-align: center; color: #9fe8ff; }
-#cert textarea { width: 100%; margin-top: 8px; font: 13px 'Galmuri11', sans-serif; height: 90px; }
+#deco { display: none; position: fixed; left: 50%; bottom: 4px; transform: translateX(-50%); z-index: 30; width: min(98vw, 900px); background: rgba(26, 16, 38, 0.92); border: 3px solid #ffe14a; box-shadow: 0 0 0 3px #1a1026; color: #fff; font: 13px/1.3 'Galmuri11', sans-serif; padding: 6px 8px; }
+#deco.on { display: flex; align-items: stretch; gap: 8px; }
+#deco .mid { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+#deco .tabs, #deco .opts { display: flex; gap: 4px; flex-wrap: wrap; }
+#deco .tab { font: 13px 'Galmuri11 Bold', 'Galmuri11', sans-serif; padding: 5px 9px; border: 0; background: #2a1c3c; color: #c8b8e8; border-bottom: 3px solid transparent; cursor: pointer; }
+#deco .tab[aria-selected="true"] { background: #4a3466; color: #ffe14a; border-bottom-color: #ffe14a; }
+#deco .opt { font: 13px 'Galmuri11 Bold', 'Galmuri11', sans-serif; padding: 5px 9px; border: 0; background: #3a2a52; color: #fff; box-shadow: 0 3px 0 #1a1026; cursor: pointer; }
+#deco .opt[aria-pressed="true"] { background: #ffe14a; color: #2a1040; box-shadow: 0 3px 0 #b88a10, 0 0 0 2px #fff; }
+#deco button:focus-visible { outline: 3px solid #9fe8ff; outline-offset: 2px; }
+#deco .side { flex: none; display: flex; flex-direction: column; gap: 6px; justify-content: center; }
+#deco #decoDone { font: 15px 'Galmuri11 Bold', 'Galmuri11', sans-serif; padding: 9px 16px; border: 0; background: #ff6f9f; color: #fff; box-shadow: 0 4px 0 #a83a62, 0 0 0 3px #1a1026; cursor: pointer; }
+#deco #decoRandom { font: 12px 'Galmuri11 Bold', 'Galmuri11', sans-serif; padding: 5px 8px; border: 0; background: #7fd8ff; color: #1a1026; box-shadow: 0 3px 0 #3a88b0; cursor: pointer; }
+#deco .txtin { font: 14px 'Galmuri11', sans-serif; padding: 5px 8px; border: 2px solid #ffe14a; background: #fff8ea; color: #2a1040; width: 13em; }
+#deco .sep { align-self: center; color: #e6d6ff; margin-left: 6px; }
+#deco .sw { min-width: 3.2em; }
+#deco .sw-pink { border-bottom: 4px solid #ff8fb8; } #deco .sw-yellow { border-bottom: 4px solid #ffd94a; } #deco .sw-sky { border-bottom: 4px solid #8fd3ff; }
+#deco .sw-purple { border-bottom: 4px solid #c59bff; } #deco .sw-mint { border-bottom: 4px solid #7fe8c8; } #deco .sw-red { border-bottom: 4px solid #ff6f6f; }
+#deco .colorpick { display: inline-flex; align-items: center; gap: 4px; }
+#deco .colorpick.on { background: #ffe14a; color: #2a1040; }
+#deco .colorpick input { width: 30px; height: 22px; border: 0; padding: 0; background: none; cursor: pointer; }
+#dress { display: none; position: fixed; left: 50%; bottom: 4px; transform: translateX(-50%); z-index: 30; width: min(98vw, 900px); background: rgba(26, 16, 38, 0.92); border: 3px solid #ffe14a; box-shadow: 0 0 0 3px #1a1026; color: #fff; font: 13px/1.3 'Galmuri11', sans-serif; padding: 6px 8px; gap: 8px; }
+#dress.on { display: flex; align-items: stretch; }
+#dress .mid { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+#dress .row1, #dress .tabs, #dress .opts { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+#dress .who { font: 13px 'Galmuri11 Bold', 'Galmuri11', sans-serif; padding: 4px 12px; border: 0; background: #2a1c3c; color: #e6d6ff; box-shadow: 0 2px 0 #1a1026; cursor: pointer; }
+#dress .who[aria-pressed="true"] { background: #ff6f9f; color: #fff; }
+#dress .who:disabled { opacity: 0.5; cursor: default; }
+#dress .same { margin-left: 8px; color: #ffe14a; cursor: pointer; }
+#dress .tab { font: 13px 'Galmuri11 Bold', 'Galmuri11', sans-serif; padding: 4px 10px; border: 0; background: #2a1c3c; color: #c8b8e8; border-bottom: 3px solid transparent; cursor: pointer; }
+#dress .tab[aria-selected="true"] { background: #4a3466; color: #ffe14a; border-bottom-color: #ffe14a; }
+#dress .opt { font: 13px 'Galmuri11 Bold', 'Galmuri11', sans-serif; padding: 5px 9px; border: 0; background: #3a2a52; color: #fff; box-shadow: 0 3px 0 #1a1026; cursor: pointer; }
+#dress .opt[aria-pressed="true"] { background: #ffe14a; color: #2a1040; box-shadow: 0 3px 0 #b88a10, 0 0 0 2px #fff; }
+#dress button:focus-visible, #dress input:focus-visible { outline: 3px solid #9fe8ff; outline-offset: 2px; }
+#dress .side { flex: none; display: flex; flex-direction: column; gap: 6px; justify-content: center; }
+#dress #dressDone { font: 15px 'Galmuri11 Bold', 'Galmuri11', sans-serif; padding: 9px 16px; border: 0; background: #ff6f9f; color: #fff; box-shadow: 0 4px 0 #a83a62, 0 0 0 3px #1a1026; cursor: pointer; }
+#dress #dressRandom { font: 12px 'Galmuri11 Bold', 'Galmuri11', sans-serif; padding: 5px 8px; border: 0; background: #7fd8ff; color: #1a1026; box-shadow: 0 3px 0 #3a88b0; cursor: pointer; }
+#photoSetup { display: none; position: fixed; left: 50%; bottom: 4px; transform: translateX(-50%); z-index: 30; width: min(98vw, 900px); background: rgba(26, 16, 38, 0.92); border: 3px solid #ffe14a; box-shadow: 0 0 0 3px #1a1026; color: #fff; font: 13px/1.3 'Galmuri11', sans-serif; padding: 6px 8px; gap: 8px; }
+#photoSetup.on { display: flex; align-items: stretch; }
+#photoSetup .mid { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+#photoSetup .opts { display: flex; gap: 4px; flex-wrap: wrap; }
+#photoSetup .opt { font: 13px 'Galmuri11 Bold', 'Galmuri11', sans-serif; padding: 5px 9px; border: 0; background: #3a2a52; color: #fff; box-shadow: 0 3px 0 #1a1026; cursor: pointer; }
+#photoSetup .opt[aria-pressed="true"] { background: #ffe14a; color: #2a1040; box-shadow: 0 3px 0 #b88a10, 0 0 0 2px #fff; }
+#photoSetup .nick { display: flex; align-items: center; gap: 6px; color: #e6d6ff; }
+#photoSetup .txtin { font: 14px 'Galmuri11', sans-serif; padding: 4px 8px; border: 2px solid #ffe14a; background: #fff8ea; color: #2a1040; width: 14em; }
+#photoSetup .side { display: flex; align-items: center; }
+#photoSetup #shootBtn { font: 16px 'Galmuri11 Bold', 'Galmuri11', sans-serif; padding: 12px 18px; border: 0; background: #ff6f9f; color: #fff; box-shadow: 0 4px 0 #a83a62, 0 0 0 3px #1a1026; cursor: pointer; }
+#photoSetup button:focus-visible, #photoSetup input:focus-visible { outline: 3px solid #9fe8ff; outline-offset: 2px; }
+#photo { display: none; position: fixed; inset: 0; z-index: 30; background: rgba(12, 6, 20, 0.88); color: #fff; font: 14px/1.5 'Galmuri11', sans-serif; align-items: center; justify-content: center; padding: 12px; overflow: auto; }
+#photo.on { display: flex; }
+#photo .box { width: min(100%, 720px); max-height: 100%; overflow: auto; text-align: center; }
+#photo h1 { margin: 0 0 10px; font: 20px 'Galmuri11 Bold', 'Galmuri11', sans-serif; color: #ffe14a; }
+#photo img { display: block; max-width: 100%; max-height: calc(100vh - 150px); width: auto; height: auto; margin: 0 auto; }
+#photo canvas { display: none; }
+#photo .btns { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 12px; }
+#photo button { font: 16px 'Galmuri11 Bold', 'Galmuri11', sans-serif; padding: 10px 20px; border: 0; background: #ffe14a; color: #2a1040; box-shadow: 0 4px 0 #b88a10, 0 0 0 3px #1a1026; cursor: pointer; }
+#photo button.alt { background: #e6d6ff; box-shadow: 0 4px 0 #8a74b8, 0 0 0 3px #1a1026; }
+#photo button:focus-visible { outline: 3px solid #9fe8ff; outline-offset: 3px; }
+#photo p { min-height: 1.5em; margin: 8px 0 0; color: #ffe14a; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
@@ -97,19 +141,45 @@ html, body { margin: 0; height: 100%; background: #140c20; overflow: hidden; tou
     <button id="keysBtn" type="button">알겠어요, 시작하기! (Enter)</button>
   </div>
 </div>
-<div id="cert" role="dialog" aria-labelledby="certTitle">
+<div id="deco" role="dialog" aria-label="생일 파티 꾸미기">
+  <div class="mid">
+    <div class="tabs" id="decoTabs" role="tablist" aria-label="꾸밀 종류"></div>
+    <div class="opts" id="decoOpts" role="group" aria-label="고르기"></div>
+  </div>
+  <div class="side">
+    <button id="decoRandom" type="button">랜덤!</button>
+    <button id="decoDone" type="button">완성!</button>
+  </div>
+</div>
+<div id="dress" role="dialog" aria-label="숭숭이 꾸미기">
+  <div class="mid">
+    <div class="row1" id="dressWho" role="group" aria-label="꾸밀 숭숭이"></div>
+    <div class="tabs" id="dressParts" role="tablist" aria-label="부위"></div>
+    <div class="opts" id="dressOpts" role="group" aria-label="고르기"></div>
+  </div>
+  <div class="side">
+    <button id="dressRandom" type="button">랜덤!</button>
+    <button id="dressDone" type="button">완성!</button>
+  </div>
+</div>
+<div id="photoSetup" role="dialog" aria-label="단체 사진 포즈 고르기">
+  <div class="mid">
+    <div class="opts" id="poseOpts" role="group" aria-label="포즈"></div>
+    <div class="nick"><label for="nickInput">내 닉네임</label> <input id="nickInput" class="txtin" type="text" maxlength="12" placeholder="사진에 들어갈 이름 (선택)"></div>
+  </div>
+  <div class="side"><button id="shootBtn" type="button">찰칵!</button></div>
+</div>
+<div id="photo" role="dialog" aria-labelledby="photoTitle">
   <div class="box">
-    <h1 id="certTitle">클리어 인증서</h1>
-    <label>인증서에 들어갈 이름 <input id="certName" maxlength="12" placeholder="전설의 분신술사" autocomplete="nickname"></label>
-    <img id="certImg" alt="숭숭 월드 클리어 인증서">
-    <canvas id="certCanvas" width="960" height="540"></canvas>
+    <h1 id="photoTitle">생일 기념 단체 사진</h1>
+    <img id="photoImg" alt="생일 파티에서 다 같이 찍은 단체 사진">
+    <canvas id="photoCanvas" width="1000" height="770"></canvas>
     <div class="btns">
-      <button id="certSave" type="button">이미지 저장</button>
-      <button id="certCopy" type="button">인증 문구 복사</button>
-      <button id="certClose" type="button" class="alt">닫기</button>
+      <button id="photoSave" type="button">사진 저장</button>
+      <button id="photoAgain" type="button" class="alt">다른 포즈로 또 찍기</button>
+      <button id="photoNext" type="button" class="alt">계속하기</button>
     </div>
-    <p id="certMsg"></p>
-    <textarea id="certText" hidden readonly></textarea>
+    <p id="photoMsg" aria-live="polite"></p>
   </div>
 </div>
 <div id="rotate"><div class="ph"></div><div>화면을 가로로 돌려 주세요<br><small>숭숭 월드는 가로 화면에 최적화되어 있어요</small></div></div>
@@ -119,7 +189,9 @@ html, body { margin: 0; height: 100%; background: #140c20; overflow: hidden; tou
 <script src="js/core.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/world.js"></script>
-<script src="js/cert.js"></script>
+<script src="js/photo.js"></script>
+<script src="js/deco.js"></script>
+<script src="js/dress.js"></script>
 <script>
 {
   document.getElementById('loading').remove();
