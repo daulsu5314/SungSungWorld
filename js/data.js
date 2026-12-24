@@ -25,21 +25,21 @@
 
   const REGIONS = {
     forest: {
-      key: 'forest', chapter: 1, name: '바나나 숲', bg: 'bg_forest', bgm: 'forest', ground: 596 * K,
+      key: 'forest', chapter: 1, name: T('바나나 숲', 'Banana Forest'), bg: 'bg_forest', bgm: 'forest', ground: 596 * K,
       platforms: expand([[495, 840, 447], [935, 1277, 337]]),
       ropes: expandRopes([[1250, 337, 596], [520, 447, 596]]),
       mobs: [['slime', 0.6], ['bslime', 0.4]], maxMobs: 11, quota: 30, levelReq: 5,
       boss: 'giant', crystal: 'crystal_g', next: 'village', lv: 'Lv.1~5',
     },
     village: {
-      key: 'village', chapter: 2, name: '숭숭 마을', bg: 'bg_village', bgm: 'village', ground: 596 * K,
+      key: 'village', chapter: 2, name: T('숭숭 마을', 'Soong Soong Village'), bg: 'bg_village', bgm: 'village', ground: 596 * K,
       platforms: expand([[540, 778, 295], [960, 1298, 345], [1202, 1482, 222], [1580, 1768, 399], [1868, 2092, 307], [1170, 1265, 476], [1122, 1320, 536], [1322, 1405, 516]]),
       ropes: expandRopes([[600, 295, 596], [1700, 399, 596], [1990, 307, 596], [1460, 222, 596]]),
       mobs: [['bsoong', 0.55], ['sslime', 0.45]], maxMobs: 12, quota: 40, levelReq: 10,
       boss: 'shadow', crystal: 'crystal_o', next: 'castle', lv: 'Lv.6~10',
     },
     castle: {
-      key: 'castle', chapter: 3, name: '잊혀진 숭숭성', bg: 'bg_castle', bgm: 'castle', ground: 593 * K,
+      key: 'castle', chapter: 3, name: T('잊혀진 숭숭성', 'Forgotten Soong Castle'), bg: 'bg_castle', bgm: 'castle', ground: 593 * K,
       platforms: expand([[75, 390, 270], [468, 782, 380], [1228, 1503, 334]]),
       ropes: expandRopes([[220, 270, 593], [640, 380, 593], [1300, 334, 593]]),
       mobs: [['hslime', 0.35], ['psoong', 0.4], ['wisp', 0.25]], maxMobs: 13, quota: 50, levelReq: 18,
@@ -50,51 +50,51 @@
 
   // 몬스터 정의
   const MOBS = {
-    slime: { name: '작은 슬라임', tex: 'slime', kind: 'slime', hp: 40, atk: 8, exp: 7, speed: 55, bw: 30, bh: 22 },
-    bslime: { name: '바나나 슬라임', tex: 'bslime', kind: 'slime', hp: 62, atk: 10, exp: 10, speed: 60, bw: 32, bh: 24, banana: true },
-    bsoong: { name: '검은 숭숭이', tex: 'bsoong', kind: 'soong', hp: 220, atk: 16, exp: 24, speed: 80, bw: 26, bh: 36 },
-    sslime: { name: '강화된 슬라임', tex: 'sslime', kind: 'slime', hp: 260, atk: 18, exp: 28, speed: 75, bw: 34, bh: 26 },
-    hslime: { name: '그림자 슬라임', tex: 'hslime', kind: 'slime', hp: 460, atk: 26, exp: 60, speed: 80, bw: 36, bh: 28 },
-    psoong: { name: '그림자 숭숭이', tex: 'psoong', kind: 'soong', hp: 560, atk: 30, exp: 68, speed: 100, bw: 26, bh: 36 },
-    wisp: { name: '어둠의 도깨비불', tex: 'wisp', kind: 'wisp', hp: 400, atk: 24, exp: 62, speed: 70, bw: 26, bh: 28 },
-    fake: { name: '가짜 숭숭이', tex: 'bsoong', kind: 'soong', hp: 260, atk: 18, exp: 0, speed: 110, bw: 26, bh: 36 },
-    fake2: { name: '가짜 숭숭이', tex: 'psoong', kind: 'soong', hp: 700, atk: 30, exp: 0, speed: 120, bw: 26, bh: 36 },
-    mini: { name: '작은 슬라임', tex: 'slime', kind: 'slime', hp: 60, atk: 8, exp: 0, speed: 70, bw: 30, bh: 22 },
+    slime: { name: T('작은 슬라임', 'Little Slime'), tex: 'slime', kind: 'slime', hp: 40, atk: 8, exp: 7, speed: 55, bw: 30, bh: 22 },
+    bslime: { name: T('바나나 슬라임', 'Banana Slime'), tex: 'bslime', kind: 'slime', hp: 62, atk: 10, exp: 10, speed: 60, bw: 32, bh: 24, banana: true },
+    bsoong: { name: T('검은 숭숭이', 'Black Soong'), tex: 'bsoong', kind: 'soong', hp: 220, atk: 16, exp: 24, speed: 80, bw: 26, bh: 36 },
+    sslime: { name: T('강화된 슬라임', 'Buff Slime'), tex: 'sslime', kind: 'slime', hp: 260, atk: 18, exp: 28, speed: 75, bw: 34, bh: 26 },
+    hslime: { name: T('그림자 슬라임', 'Shadow Slime'), tex: 'hslime', kind: 'slime', hp: 460, atk: 26, exp: 60, speed: 80, bw: 36, bh: 28 },
+    psoong: { name: T('그림자 숭숭이', 'Shadow Soongie'), tex: 'psoong', kind: 'soong', hp: 560, atk: 30, exp: 68, speed: 100, bw: 26, bh: 36 },
+    wisp: { name: T('어둠의 도깨비불', 'Dark Wisp'), tex: 'wisp', kind: 'wisp', hp: 400, atk: 24, exp: 62, speed: 70, bw: 26, bh: 28 },
+    fake: { name: T('가짜 숭숭이', 'Fake Soong'), tex: 'bsoong', kind: 'soong', hp: 260, atk: 18, exp: 0, speed: 110, bw: 26, bh: 36 },
+    fake2: { name: T('가짜 숭숭이', 'Fake Soong'), tex: 'psoong', kind: 'soong', hp: 700, atk: 30, exp: 0, speed: 120, bw: 26, bh: 36 },
+    mini: { name: T('작은 슬라임', 'Little Slime'), tex: 'slime', kind: 'slime', hp: 60, atk: 8, exp: 0, speed: 70, bw: 30, bh: 22 },
   };
 
   const BOSSES = {
-    giant: { name: '거대 바나나 슬라임', tex: 'bslime', kind: 'slime', scale: 3.4, hp: 2800, atk: 16, exp: 150, bw: 34, bh: 26 },
-    shadow: { name: '그림자 숭숭', tex: 'bsoong', kind: 'soong', scale: 2.6, hp: 9000, atk: 26, exp: 420, bw: 30, bh: 40 },
-    dark: { name: '다크 숭숭', tex: 'dsoong', kind: 'soong', scale: 3.3, hp: 36000, atk: 34, exp: 2400, bw: 32, bh: 42 },
+    giant: { name: T('거대 바나나 슬라임', 'Giant Banana Slime'), tex: 'bslime', kind: 'slime', scale: 3.4, hp: 2800, atk: 16, exp: 150, bw: 34, bh: 26 },
+    shadow: { name: T('그림자 숭숭', 'Shadow Soong'), tex: 'bsoong', kind: 'soong', scale: 2.6, hp: 9000, atk: 26, exp: 420, bw: 30, bh: 40 },
+    dark: { name: T('다크 숭숭', 'Dark Soong'), tex: 'dsoong', kind: 'soong', scale: 3.3, hp: 36000, atk: 34, exp: 2400, bw: 32, bh: 42 },
   };
 
   // 레벨 L → L+1 필요 경험치
   const EXP = [0, 20, 30, 45, 60, 120, 150, 190, 230, 270, 320, 370, 420, 470, 520, 580, 640, 720, 800, 880, 999999];
 
   const SKILLS = [
-    { id: 'atk', key: 'X', name: '초능력 탄환', lv: 1, cd: 400, icon: 0 },
-    { id: 'q', key: 'Q', name: '숭숭 러시', lv: 2, cd: 3000, icon: 1, desc: '숭숭 1호가 전방으로 돌진! 3회 타격' },
-    { id: 'w', key: 'W', name: '숭숭 스매시', lv: 5, cd: 5000, icon: 2, desc: '숭숭 3호가 바닥을 내려찍어 주변 광역 피해' },
-    { id: 'e', key: 'E', name: '바나나 레인', lv: 8, cd: 8000, icon: 3, desc: '숭숭 2호의 바나나 폭격! 2초간 다단히트' },
-    { id: 'r', key: 'R', name: '유나를 지켜라!', lv: 10, cd: 12000, icon: 4, desc: '숭숭이들이 유나를 지킨다! 체력 12% 회복 + 3초간 피해 감소 + 반격' },
-    { id: 'f', key: 'F', name: '숭숭 대폭주', lv: 15, cd: 15000, icon: 5, desc: '네 마리가 차례로 돌진! 8회 타격' },
-    { id: 'a', key: 'A', name: '아가들아, 총집합!', lv: 18, cd: 0, icon: 6, desc: '궁극의 분신술! 화면 내 모든 몬스터에게 다단히트' },
+    { id: 'atk', key: 'X', name: T('초능력 탄환', 'Psychic Shot'), lv: 1, cd: 400, icon: 0 },
+    { id: 'q', key: 'Q', name: T('숭숭 러시', 'Soong Rush'), lv: 2, cd: 3000, icon: 1, desc: T('숭숭 1호가 전방으로 돌진! 3회 타격', 'Soong #1 charges forward! 3 hits') },
+    { id: 'w', key: 'W', name: T('숭숭 스매시', 'Soong Smash'), lv: 5, cd: 5000, icon: 2, desc: T('숭숭 3호가 바닥을 내려찍어 주변 광역 피해', 'Soong #3 slams the ground, hitting everything nearby') },
+    { id: 'e', key: 'E', name: T('바나나 레인', 'Banana Rain'), lv: 8, cd: 8000, icon: 3, desc: T('숭숭 2호의 바나나 폭격! 2초간 다단히트', 'Soong #2\'s banana barrage! Multi-hit for 2s') },
+    { id: 'r', key: 'R', name: T('유나를 지켜라!', 'Protect Yuna!'), lv: 10, cd: 12000, icon: 4, desc: T('숭숭이들이 유나를 지킨다! 체력 12% 회복 + 3초간 피해 감소 + 반격', 'The Soongs guard Yuna! Heal 12% + less damage for 3s + counterattack') },
+    { id: 'f', key: 'F', name: T('숭숭 대폭주', 'Soong Stampede'), lv: 15, cd: 15000, icon: 5, desc: T('네 마리가 차례로 돌진! 8회 타격', 'All four charge in turn! 8 hits') },
+    { id: 'a', key: 'A', name: T('아가들아, 총집합!', 'Babies, Assemble!'), lv: 18, cd: 0, icon: 6, desc: T('궁극의 분신술! 화면 내 모든 몬스터에게 다단히트', 'The ultimate Clone Art! Multi-hits every monster on screen') },
   ];
 
   // 화자 정보
   const SPEAKERS = {
-    yuna: { name: '유나', portrait: 'p_yuna', color: '#ffd6e8' },
-    s1: { name: '숭숭 1호', portrait: 'p_soong', num: 1, color: '#ffe3b0' },
-    s2: { name: '숭숭 2호', portrait: 'p_soong', num: 2, color: '#ffe3b0' },
-    s3: { name: '숭숭 3호', portrait: 'p_soong', num: 3, color: '#ffe3b0' },
-    s4: { name: '숭숭 4호', portrait: 'p_soong', num: 4, color: '#ffe3b0' },
-    all: { name: '숭숭이들', portrait: 'p_soong', num: 0, color: '#ffe3b0' },
-    soong: { name: '숭숭', portrait: 'p_soong', num: 0, color: '#ffe3b0' },
-    dark: { name: '다크 숭숭', portrait: 'p_dsoong', color: '#e0a8ff' },
-    guard: { name: '수호자 숭숭', portrait: 'p_soong', crown: true, color: '#fff0a0' },
-    giant: { name: '거대 바나나 슬라임', portrait: null, color: '#fff0a0' },
-    shadow: { name: '그림자 숭숭', portrait: 'p_bsoong', color: '#d8c8f0' },
-    sys: { name: '시스템', portrait: null, color: '#9fe8ff' },
+    yuna: { name: T('유나', 'Yuna'), portrait: 'p_yuna', color: '#ffd6e8' },
+    s1: { name: T('숭숭 1호', 'Soong #1'), portrait: 'p_soong', num: 1, color: '#ffe3b0' },
+    s2: { name: T('숭숭 2호', 'Soong #2'), portrait: 'p_soong', num: 2, color: '#ffe3b0' },
+    s3: { name: T('숭숭 3호', 'Soong #3'), portrait: 'p_soong', num: 3, color: '#ffe3b0' },
+    s4: { name: T('숭숭 4호', 'Soong #4'), portrait: 'p_soong', num: 4, color: '#ffe3b0' },
+    all: { name: T('숭숭이들', 'The Soongs'), portrait: 'p_soong', num: 0, color: '#ffe3b0' },
+    soong: { name: T('숭숭', 'Soong'), portrait: 'p_soong', num: 0, color: '#ffe3b0' },
+    dark: { name: T('다크 숭숭', 'Dark Soong'), portrait: 'p_dsoong', color: '#e0a8ff' },
+    guard: { name: T('수호자 숭숭', 'Guardian Soong'), portrait: 'p_soong', crown: true, color: '#fff0a0' },
+    giant: { name: T('거대 바나나 슬라임', 'Giant Banana Slime'), portrait: null, color: '#fff0a0' },
+    shadow: { name: T('그림자 숭숭', 'Shadow Soong'), portrait: 'p_bsoong', color: '#d8c8f0' },
+    sys: { name: T('시스템', 'System'), portrait: null, color: '#9fe8ff' },
   };
 
   // 대사 [화자, 대사, 번역]
@@ -170,5 +170,90 @@
     [1, '숭.', '3호, 너무 앞서가지 마.'], [4, '숭숭!', '로프는 ↑ 키로 오를 수 있어요.'],
   ];
 
-  window.DATA = { K, SEG, MAP_W, REGIONS, MOBS, BOSSES, EXP, SKILLS, SPEAKERS, D, CHATTER };
+  // English dialogue: same keys and speakers as D. Soong lines keep their cry (converted by cry()) plus the translation.
+  const D_EN = {
+    pro1: [['yuna', 'What should I eat today?'], ['yuna', 'Ugh, I\'m hungry.']],
+    pro2: [['yuna', 'Huh? What\'s that?']],
+    pro3: [['yuna', 'Is that manhole… glowing?']],
+    pro4: [['yuna', 'Aaaaaaaah!!!']],
+    wake1: [['s1', '숭?', 'Is she still alive?'], ['s2', '숭숭.', 'Maybe a banana would wake her up?'], ['s3', '숭숭숭!', 'I\'ll wake her up!']],
+    wake2: [['yuna', 'Ugh… where am I?']],
+    wake3: [['yuna', 'Huh? What are you guys?'], ['all', '숭숭!!!', 'The Legendary Clone Master!'], ['yuna', '…Me?'],
+      ['s4', '숭숭숭.', 'This is Soong Soong World.'], ['yuna', 'Soong Soong World?'], ['s4', '숭숭!', 'Please save our world!'],
+      ['yuna', 'Wait, I need to go home, though?'], ['s4', '숭숭숭…', 'The door back to the real world has closed.'], ['yuna', 'What?!'],
+      ['s4', '숭숭!', 'Gather the three Power Crystals and the door will open.'], ['yuna', 'So if I collect them, I can go home?'],
+      ['all', '숭숭!!!', 'Yes!'], ['yuna', 'Sigh… fine. Let\'s go together, babies.']],
+    c1a: [['s4', '숭숭!', 'The first crystal is in this forest.'], ['yuna', 'It\'s prettier than I expected.'], ['s2', '숭숭숭!!!', 'BANANAS!!!']],
+    c1b: [['yuna', 'Hey! Don\'t run off alone!']],
+    c1c: [['s2', '숭!!!', 'Help meee!'], ['yuna', 'Seriously? Right from the start?']],
+    c1skill: [['yuna', 'I can really use superpowers, right?'], ['s1', '숭숭!', 'Try calling us!'], ['yuna', 'Babies, come out!']],
+    c1skill2: [['yuna', 'Oh?! It actually works!']],
+    c1boss: [['s4', '숭숭숭!', 'That monster has the first crystal!'], ['yuna', 'You want me to beat that?'], ['s3', '숭숭!!!', 'Leave it to me!']],
+    c1boss2: [['yuna', '…Let\'s just all do it together.']],
+    c1clear: [['yuna', 'We did it!!!'], ['all', '숭숭숭숭!!!', 'We did it!!!'], ['s2', '숭?', 'Can I eat bananas now?'], ['yuna', 'Do you ever think about anything but bananas?']],
+    c1clear2: [['sys', 'Power Crystal 1/3'], ['yuna', 'Just two more and I can go home.'], ['s4', '숭숭!', 'Next up is Soong Soong Village!']],
+    c2a: [['yuna', 'Whoa, do all your houses look like this?'], ['s2', '숭숭!', 'That\'s my favorite banana shop!'], ['yuna', 'Bananas again?'], ['s1', '숭…', 'But the village is way too quiet.']],
+    c2b: [['yuna', 'Huh? They look just like you guys!'], ['s4', '숭숭숭!', 'Those are Soongs infected by dark energy!'], ['yuna', 'Then we\'d better turn them back to normal.']],
+    c2mid: [['s3', '숭숭!!!', 'I beat the most monsters!'], ['s1', '숭.', 'And who tripped earlier?'], ['s3', '숭…', '…'], ['yuna', 'Guys, fight the monsters, not each other.']],
+    c2boss: [['yuna', 'What? It\'s way bigger than you guys!'], ['s4', '숭숭!', 'It\'s a fake Soong made of dark energy!'], ['s3', '숭숭숭!!!', 'A fake can never beat the real thing!'], ['yuna', 'Alright. Let\'s show them what my babies can do.']],
+    c2clear: [['s1', '숭숭!', 'The village is back to normal!'], ['yuna', 'Phew, thank goodness.'], ['s2', '숭숭숭!!!', 'The banana shop is safe too!'], ['yuna', 'That was the important part, huh?']],
+    c2clear2: [['sys', 'Power Crystal 2/3'], ['s4', '숭숭숭.', 'The last crystal is in Soong Castle.'], ['yuna', 'Finally, the last one. Let\'s go!']],
+    c3a: [['yuna', 'Is this the last place?'], ['s4', '숭숭.', 'The Guardian of Soong Soong World used to live here.'], ['yuna', 'Used to?'], ['s1', '숭…', 'Now it\'s been swallowed by darkness.'],
+      ['yuna', 'So we just have to save the Guardian?'], ['s4', '숭숭!', 'With your Clone Arts, you can do it!'], ['yuna', 'Aren\'t you expecting a bit much from me?'], ['all', '숭숭!!!', 'Not at all!'], ['yuna', 'Okay, okay. Let\'s see it through.']],
+    c3ult: [['s4', '숭숭숭!', 'Now we can combine the power of all four of us!'], ['yuna', 'All four of you at once?'], ['all', '숭숭!!!', 'Yes!'], ['yuna', 'Alright. Babies, assemble!']],
+    c3boss: [['dark', '숭숭숭…', 'None who enter here may return.'], ['yuna', 'Look, I told you, I need to go home!'], ['dark', '숭!!!', 'Hand that power over to me!'],
+      ['s1', '숭숭!!!', 'Don\'t you touch Yuna!'], ['s2', '숭숭!!!', 'Don\'t touch our bananas either!'], ['yuna', 'Why are we talking about bananas right now?!']],
+    c3boss2: [['yuna', 'Babies, this is it.'], ['yuna', 'Let\'s go!!!']],
+    c3final: [['yuna', 'Let\'s finish this!'], ['yuna', 'Babies, assemble!!!'], ['all', '숭숭숭숭!!!', 'Assemble!!!']],
+    end1: [['guard', '숭숭…', 'What… what have I done?'], ['s4', '숭숭!', 'It\'s okay now. Yuna saved our world!'], ['yuna', 'Thank goodness. So I can go home now, right?']],
+    end2: [['sys', 'Power Crystal 3/3']],
+    end3: [['s1', '숭숭…', 'You can go back now.'], ['yuna', 'You\'re not coming with me?'], ['s4', '숭숭.', 'We have to stay in this world.'], ['yuna', 'Oh…'],
+      ['s2', '숭숭숭…', 'Eating bananas with you was fun.'], ['s3', '숭숭!', 'See you again!'], ['yuna', 'Hanging out with you guys was pretty fun.'], ['yuna', 'Take care, babies.']],
+    epi1: [['yuna', '…I\'m back.'], ['yuna', 'It wasn\'t a dream… right?']],
+    epi2: [['soong', '숭!'], ['yuna', 'Huh?'], ['soong', '숭숭!']],
+    epi3: [['yuna', 'How did you get here?!'], ['s4', '숭숭숭!', 'Because now you\'re a true Clone Master!'], ['yuna', 'So we can stay together from now on?'],
+      ['all', '숭숭!!!', 'Yes!'], ['yuna', 'Great. Then should we go eat bananas?'], ['s2', '숭숭숭숭숭!!!', 'BANANAAAAA!!!'], ['yuna', 'Of course. All you think about is bananas, huh?']],
+    home0: [['yuna', '…Actually, let\'s go home first! I\'ll show you my place.'], ['all', '숭숭숭숭!', 'Yuna\'s house!']],
+    home1: [['yuna', 'Ta-da, this is my room!'], ['s2', '숭숭숭!', 'It smells like bananas!'], ['yuna', 'Oh, the bananas… all gone. I\'ll go buy some!'], ['yuna', 'Wait here quietly, okay? Don\'t touch anything!'], ['all', '숭숭~!', 'Okaaay~!']],
+    deco0: [['guard', '숭숭!', 'Oops, we haven\'t finished picking the decorations!'], ['s4', '숭!', 'You pick them! Cake, balloons, wall decorations!']],
+    deco1: [['all', '숭숭숭!', 'Perfect!'], ['yuna', 'Was my place always this pretty?']],
+    bd1: [['s4', '숭숭!', 'Wait! We have something to show you!'], ['yuna', 'Hm? What is it?'], ['s1', '숭숭…', 'All our power together— one, two!'], ['all', '숭숭숭숭!!!', 'Portal, open!!!']],
+    bd2: [['yuna', 'A-a portal?! That\'s the door to Soong Soong World!'], ['s3', '숭!', 'Shh! The guests are coming!']],
+    bd3a: [['giant', 'Squish… squish!', 'Cake delivery! I baked it myself!'], ['s2', '숭숭!', 'Whoa, a banana cake!']],
+    bd3b: [['shadow', '…숭.', 'Nice job on the room. …I brought a present, too.']],
+    bd3c: [['guard', '숭숭!', 'We\'re not late, are we? Where\'s Yuna?'], ['s4', '숭!', 'She went to buy bananas! She\'ll be back soon!']],
+    bd4a: [['all', '숭숭숭숭!!!', 'Surprise! Happy birthday!!!'], ['yuna', 'Kyaa?! Wh-what is all this…?!']],
+    sp1: [['s4', '숭숭!', 'Now\'s our chance! Let\'s decorate before Yuna gets back!'], ['s1', '숭…', 'Pretending we didn\'t know it\'s her birthday was so hard.'], ['s3', '숭!', 'Room first! Just pick a theme, a cake and a banner!']],
+    sp1b: [['s2', '숭숭!', 'Now let\'s dress up too! One at a time!'], ['s4', '숭!', 'Make me look cool, please!']],
+    sp2: [['all', '숭숭숭!', 'Perfect!'], ['s2', '숭숭!', 'I\'ll light the candles too! Hehe, I didn\'t eat any!']],
+    sp3: [['s1', '숭숭!', 'Shh! Footsteps! Everyone hide, lights off!']],
+    sp4: [['yuna', 'I\'m home~ I got the bananas… huh? Why is it so dark?'], ['yuna', 'Guys? Where did you go…?']],
+    bd3: [['yuna', 'My birthday… how did you know?'], ['s4', '숭숭!', 'Clones know everything about their original!'], ['s3', '숭!', 'We decorated the room ourselves! What do you think?'], ['yuna', 'It\'s so pretty… you guys did all this?'], ['s2', '숭숭숭!', 'I put the bananas on the cake! Didn\'t eat one! …Okay, two!'], ['s1', '숭숭.', 'Quick, make a wish before the candles go out!'], ['yuna', 'Hmm… my wish is—']],
+    bd4: [['yuna', 'To be with you guys next birthday, and the one after that!'], ['all', '숭숭!!!', 'It\'s a promise!']],
+    bd5: [['yuna', 'Let\'s blow them out together! One, two—'], ['all', '숭숭숭숭!', 'THREE!!!']],
+    bd6: [['s2', '숭숭숭숭숭!!!', 'Now let\'s eat cake!!!'], ['yuna', 'Of course… eating is your favorite thing, huh?'], ['all', '숭숭숭숭!', 'Happy birthday, Yuna!'], ['yuna', 'Thank you, everyone. Best birthday ever!']],
+    bdp1: [['s4', '숭숭!', 'Let\'s all take a photo! Pick any pose you like!'], ['yuna', 'Great! Let\'s take a bunch!']],
+    bdp2: [['yuna', 'I\'ll treasure it forever. Really.'], ['all', '숭숭!', 'Us too!']],
+  };
+
+  const CHATTER_EN = [
+    [1, '숭숭!', 'I\'ve got your back, Yuna!'], [2, '숭…?', 'Does that slime taste like banana?'], [3, '숭숭숭!', 'I\'ll get the next one!'],
+    [4, '숭숭.', 'There are monsters on the platforms too.'], [2, '숭숭숭!', 'I\'m hungry…'], [3, '숭!', 'Did you see that?!'],
+    [1, '숭.', '#3, don\'t run too far ahead.'], [4, '숭숭!', 'You can climb ropes with the ↑ key.'],
+  ];
+
+  // 숭 → Soong in English: '숭숭!' → 'Soong soong!', four or more → 'Soong-soong-soong-soong!'
+  function cry(s) {
+    if (LANG !== 'en') return s;
+    let first = true;
+    return s.replace(/숭+/g, (m) => {
+      const w = Array(m.length).fill('soong').join(m.length >= 4 ? '-' : ' ');
+      const out = first ? w[0].toUpperCase() + w.slice(1) : w; first = false; return out;
+    });
+  }
+  const DL = LANG === 'en' ? D_EN : D;
+  for (const k in DL) DL[k] = DL[k].map((l) => (l.length > 2 || /숭/.test(l[1]) ? [l[0], cry(l[1])].concat(l.slice(2)) : l));
+  const CH = (LANG === 'en' ? CHATTER_EN : CHATTER).map((c) => [c[0], cry(c[1]), c[2]]);
+
+  window.DATA = { K, SEG, MAP_W, REGIONS, MOBS, BOSSES, EXP, SKILLS, SPEAKERS, D: DL, CHATTER: CH };
 })();

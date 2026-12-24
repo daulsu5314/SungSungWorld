@@ -1,7 +1,7 @@
 // 숭숭 월드 - 생일 단체 사진: 포즈/닉네임 고르기 → 폴라로이드로 꾸며서 저장
 (function () {
   const $ = (id) => document.getElementById(id);
-  const POSES = [['skill', '필살기 포즈'], ['candle', '촛불 부는 척'], ['cheer', '만세!'], ['jump', '점프샷'], ['heart', '하트 뿅']];
+  const POSES = [['skill', T('필살기 포즈', 'Special move')], ['candle', T('촛불 부는 척', 'Blowing candles')], ['cheer', T('만세!', 'Hooray!')], ['jump', T('점프샷', 'Jump shot')], ['heart', T('하트 뿅', 'Hearts')]];
   // ---------- 포즈 고르기 패널 ----------
   let sDone = null, sPose = 'skill', sOn = null;
   function renderSetup() {
@@ -43,7 +43,7 @@
     if (img) g.drawImage(img, px, py, pw, ph);
     g.textAlign = 'center';
     g.font = '40px "Galmuri11 Bold", Galmuri11, sans-serif'; g.fillStyle = '#c0306a'; g.fillText('HAPPY BIRTHDAY!', W / 2, py + ph + 66);
-    g.font = '20px Galmuri11, sans-serif'; g.fillStyle = '#7a6a8a'; g.fillText('2026. 12. 20 · 유나네 집에서, 다 같이', W / 2, py + ph + 102);
+    g.font = '20px Galmuri11, sans-serif'; g.fillStyle = '#7a6a8a'; g.fillText(T('2026. 12. 20 · 유나네 집에서, 다 같이', 'Dec 20, 2026 · All together at Yuna\'s place'), W / 2, py + ph + 102);
     if (name) { g.font = '24px "Galmuri11 Bold", Galmuri11, sans-serif'; g.fillStyle = '#4a3a6a'; g.fillText('with ' + name, W / 2, py + ph + 142); }
     g.restore();
     const tape = (x, y, a) => { g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = 'rgba(255,214,90,0.75)'; g.fillRect(-60, -16, 120, 32); g.fillStyle = 'rgba(255,255,255,0.25)'; for (let i = -56; i < 60; i += 12) g.fillRect(i, -16, 4, 32); g.restore(); };
@@ -59,8 +59,8 @@
   };
   let shotNo = 0;
   $('photoSave').addEventListener('click', () => {
-    try { shotNo += 1; const a = document.createElement('a'); a.download = '숭숭월드_생일사진_' + shotNo + '.png'; a.href = $('photoCanvas').toDataURL('image/png'); document.body.appendChild(a); a.click(); a.remove(); $('photoMsg').textContent = '사진을 저장했어요!'; }
-    catch (e) { $('photoMsg').textContent = '사진을 길게 눌러 저장해 주세요.'; }
+    try { shotNo += 1; const a = document.createElement('a'); a.download = T('숭숭월드_생일사진_', 'SoongSoongWorld_birthday_photo_') + shotNo + '.png'; a.href = $('photoCanvas').toDataURL('image/png'); document.body.appendChild(a); a.click(); a.remove(); $('photoMsg').textContent = T('사진을 저장했어요!', 'Photo saved!'); }
+    catch (e) { $('photoMsg').textContent = T('사진을 길게 눌러 저장해 주세요.', 'Press and hold the photo to save it.'); }
   });
   $('photoAgain').addEventListener('click', () => close('again'));
   $('photoNext').addEventListener('click', () => close('next'));

@@ -68,11 +68,11 @@ class UIScene extends Phaser.Scene {
     g.fillStyle(0x1a1026, 1); g.fillRect(12, 12, 58, 58); g.fillStyle(0xf6d7e4, 1); g.fillRect(14, 14, 54, 54);
     const port = this.add.image(41, 14, 'p_yuna').setOrigin(0.5, 0).setCrop(0, 0, 65, 54);
     port.setScale(0.83); c.add(port);
-    this.lvText = txt(this, 78, 12, '유나  Lv.1', 16, '#ffffff', { fontFamily: FONTB }); c.add(this.lvText);
+    this.lvText = txt(this, 78, 12, T('유나', 'Yuna') + '  Lv.1', 16, '#ffffff', { fontFamily: FONTB }); c.add(this.lvText);
     this.bars = this.add.graphics(); c.add(this.bars);
     this.hpText = txt(this, 170, 34, '', 11, '#ffffff', { strokeThickness: 3 }).setOrigin(0.5, 0); c.add(this.hpText);
     this.expText = txt(this, 170, 52, '', 11, '#ffffff', { strokeThickness: 3 }).setOrigin(0.5, 0); c.add(this.expText);
-    this.ultLbl = txt(this, 14, 76, '궁극기', 11, '#ffe14a', { strokeThickness: 3 }); c.add(this.ultLbl);
+    this.ultLbl = txt(this, 14, 76, T('궁극기', 'ULT'), 11, '#ffe14a', { strokeThickness: 3 }); c.add(this.ultLbl);
     // 상단 중앙
     const g2 = this.add.graphics(); c.add(g2);
     g2.fillStyle(0x120a1c, 0.62); g2.fillRect(W / 2 - 170, 6, 340, 50);
@@ -122,7 +122,7 @@ class UIScene extends Phaser.Scene {
       const ult = gs.ult || 0; const full = ult >= 100;
       bar(60, 80, 200, 6, ult / 100, full ? ((t / 120 | 0) % 2 ? 0xffe14a : 0xd070ff) : 0xb05af0, 0x2a1a40);
       this.ultLbl.setColor(G.state.ultUnlocked ? '#ffe14a' : '#7d6e93');
-      this.lvText.setText('유나  Lv.' + L);
+      this.lvText.setText(T('유나', 'Yuna') + '  Lv.' + L);
       this.hpText.setText('HP ' + Math.ceil(hp) + ' / ' + mhp);
       this.expText.setText(L >= 20 ? 'EXP MAX' : 'EXP ' + (s.exp / need * 100).toFixed(1) + '%');
       this.crys.forEach((c, i) => { const on = s.crystals > i; c.setTint(on ? 0xffffff : 0x3a3048); if (on && !c.anims.isPlaying) c.play(c.texture.key); if (!on) c.stop(); });
@@ -145,7 +145,7 @@ class UIScene extends Phaser.Scene {
 
   refreshKeys() {
     (this.slots || []).forEach((sl) => sl.keyT.setText(KB.label(sl.s.id)));
-    if (this.hintT) this.hintT.setText(KB.label('move') + ' 이동  ' + KB.label('updown') + ' 로프/포털\nSpace 점프  ESC 일시정지');
+    if (this.hintT) this.hintT.setText(KB.label('move') + T(' 이동  ', ' Move  ') + KB.label('updown') + T(' 로프/포털\nSpace 점프  ESC 일시정지', ' Rope/Portal\nSpace Jump  ESC Pause'));
   }
   // ------------------------------------------------ 스킬바 (PC)
   buildSkillBar() {
@@ -258,13 +258,13 @@ class UIScene extends Phaser.Scene {
     this.pauseMenu();
   }
   pauseMenu() {
-    this.menu('일시정지', [
-      { label: '계속하기', fn: () => this.closeModal() },
-      { label: '조작 방법', fn: () => this.openHelp() },
-      { label: '사운드 설정', fn: () => this.openSound() },
-      { label: '전체 화면 전환', fn: () => { try { if (this.scale.isFullscreen) this.scale.stopFullscreen(); else this.scale.startFullscreen(); } catch (e) {} } },
-      { label: '현재 지역 다시 시작', fn: () => { this.closeModal(); this.gs.retry(); } },
-      { label: '타이틀로 돌아가기', fn: () => { G.save(); this.modalOnClose = null; this.closeModal(); this.paused = false; const k = this.gs.scene.key; this.gs = null; this.scene.stop(k); this.scene.run('Title'); } },
+    this.menu(T('일시정지', 'Paused'), [
+      { label: T('계속하기', 'Resume'), fn: () => this.closeModal() },
+      { label: T('조작 방법', 'Controls'), fn: () => this.openHelp() },
+      { label: T('사운드 설정', 'Sound'), fn: () => this.openSound() },
+      { label: T('전체 화면 전환', 'Toggle fullscreen'), fn: () => { try { if (this.scale.isFullscreen) this.scale.stopFullscreen(); else this.scale.startFullscreen(); } catch (e) {} } },
+      { label: T('현재 지역 다시 시작', 'Restart this area'), fn: () => { this.closeModal(); this.gs.retry(); } },
+      { label: T('타이틀로 돌아가기', 'Back to title'), fn: () => { G.save(); this.modalOnClose = null; this.closeModal(); this.paused = false; const k = this.gs.scene.key; this.gs = null; this.scene.stop(k); this.scene.run('Title'); } },
     ], () => { this.paused = false; if (this.gs && this.scene.isPaused(this.gs.scene.key)) this.scene.resume(this.gs.scene.key); IN.clear(); });
   }
 
@@ -304,29 +304,37 @@ class UIScene extends Phaser.Scene {
   }
   // 하위 메뉴: 일시정지 중이면 닫을 때 일시정지 메뉴로 돌아감
   sub(title, items, extra) {
-    this.menu(title, items.concat([{ label: '닫기', fn: () => this.closeModal() }]), () => { if (this.paused) this.pauseMenu(); }, extra);
+    this.menu(title, items.concat([{ label: T('닫기', 'Close'), fn: () => this.closeModal() }]), () => { if (this.paused) this.pauseMenu(); }, extra);
   }
   openHelp() {
     const L = (k) => KB.label(k);
     const lines = [
-      [L('move'), '이동 (길게 누르면 달리기)'], ['Space', '점프  (' + L('down') + ' + Space : 발판 아래로)'], [L('updown'), '로프 오르내리기 · 포털 이용(' + L('up') + ')'],
-      [L('atk'), '기본 공격 (초능력 탄환)'], [['q', 'w', 'e', 'r', 'f'].map(L).join(' '), '분신술 (레벨업으로 해금)'], [L('a'), '궁극기 (게이지 100%)'], ['Enter', '대화 진행 · ESC 대화 건너뛰기/일시정지'],
+      [L('move'), T('이동 (길게 누르면 달리기)', 'Move (hold to run)')], ['Space', T('점프  (', 'Jump  (') + L('down') + T(' + Space : 발판 아래로)', ' + Space: drop down)')], [L('updown'), T('로프 오르내리기 · 포털 이용(', 'Climb ropes · Enter portals (') + L('up') + ')'],
+      [L('atk'), T('기본 공격 (초능력 탄환)', 'Basic attack (Psychic Shot)')], [['q', 'w', 'e', 'r', 'f'].map(L).join(' '), T('분신술 (레벨업으로 해금)', 'Clone Arts (unlocked by leveling up)')], [L('a'), T('궁극기 (게이지 100%)', 'Ultimate (gauge 100%)')], ['Enter', T('대화 진행 · ESC 대화 건너뛰기/일시정지', 'Next line · ESC: skip dialogue / pause')],
     ];
-    this.sub('조작 방법', [], { h: lines.length * 26 + 40, build: (c, x, y, w) => {
+    this.sub(T('조작 방법', 'Controls'), [], { h: lines.length * 26 + 40, build: (c, x, y, w) => {
       lines.forEach((l, i) => { c.add(txt(this, x + 30, y + i * 26, l[0], 16, '#ffe14a', { fontFamily: FONTB })); c.add(txt(this, x + 150, y + i * 26 + 2, l[1], 13, '#ffffff')); });
-      c.add(txt(this, W / 2, y + lines.length * 26 + 14, '모바일: 화면 왼쪽 이동 버튼 · 오른쪽 공격/점프/스킬 버튼', 11, '#9fe8ff').setOrigin(0.5));
+      c.add(txt(this, W / 2, y + lines.length * 26 + 14, T('모바일: 화면 왼쪽 이동 버튼 · 오른쪽 공격/점프/스킬 버튼', 'Mobile: move buttons on the left · attack/jump/skill buttons on the right'), 11, '#9fe8ff').setOrigin(0.5));
     } });
+  }
+  // 언어 선택: 고르면 저장 후 새로고침 (같은 언어를 고르면 그냥 닫기)
+  openLang() {
+    const pick = (l) => () => { if (l === LANG) this.closeModal(); else setLang(l); };
+    this.sub(T('언어', 'Language'), [
+      { label: 'English' + (LANG === 'en' ? '  ✔' : ''), fn: pick('en') },
+      { label: '한국어' + (LANG === 'ko' ? '  ✔' : ''), fn: pick('ko') },
+    ]);
   }
   openSound() {
     const S = Sound.settings;
-    this.sub('사운드 설정', [
-      { label: () => '배경음악 : ' + (S.bgm ? '켜짐' : '꺼짐'), fn: () => { S.bgm = !S.bgm; Sound.unlock(); Sound.apply(); } },
-      { label: () => '효과음 : ' + (S.sfx ? '켜짐' : '꺼짐'), fn: () => { S.sfx = !S.sfx; Sound.unlock(); Sound.apply(); Sound.sfx('ok'); } },
-      { label: () => '전체 볼륨 : ' + Math.round(S.vol * 100) + '%', fn: () => { S.vol = S.vol >= 1 ? 0.2 : Math.round((S.vol + 0.2) * 10) / 10; Sound.unlock(); Sound.apply(); } },
+    this.sub(T('사운드 설정', 'Sound'), [
+      { label: () => T('배경음악 : ', 'Music: ') + (S.bgm ? T('켜짐', 'On') : T('꺼짐', 'Off')), fn: () => { S.bgm = !S.bgm; Sound.unlock(); Sound.apply(); } },
+      { label: () => T('효과음 : ', 'Sound effects: ') + (S.sfx ? T('켜짐', 'On') : T('꺼짐', 'Off')), fn: () => { S.sfx = !S.sfx; Sound.unlock(); Sound.apply(); Sound.sfx('ok'); } },
+      { label: () => T('전체 볼륨 : ', 'Volume: ') + Math.round(S.vol * 100) + '%', fn: () => { S.vol = S.vol >= 1 ? 0.2 : Math.round((S.vol + 0.2) * 10) / 10; Sound.unlock(); Sound.apply(); } },
     ]);
   }
   confirm(msg, yes) {
-    this.menu('확인', [{ label: '예', fn: () => { this.closeModal(); yes(); } }, { label: '아니오', fn: () => this.closeModal() }], null,
+    this.menu(T('확인', 'Confirm'), [{ label: T('예', 'Yes'), fn: () => { this.closeModal(); yes(); } }, { label: T('아니오', 'No'), fn: () => this.closeModal() }], null,
       { h: 60, build: (c, x, y, w) => c.add(txt(this, W / 2, y + 20, msg, 16, '#ffffff', { align: 'center' }).setOrigin(0.5)) });
   }
 
@@ -352,7 +360,7 @@ class UIScene extends Phaser.Scene {
     this.tweens.add({ targets: this.nextT, y: BY + BH - 11, duration: 380, yoyo: true, repeat: -1 });
     const sk = this.add.container(W - 92, BY - 16); c.add(sk);
     const sg = this.add.graphics(); panel(sg, -66, -14, 132, 28, 0x2a1c40, 0.95); sk.add(sg);
-    sk.add(txt(this, 0, 0, '건너뛰기 ▶▶', 13, '#ffffff').setOrigin(0.5));
+    sk.add(txt(this, 0, 0, T('건너뛰기 ▶▶', 'Skip ▶▶'), 13, '#ffffff').setOrigin(0.5));
     const sz = this.add.zone(0, 0, 132, 32).setInteractive({ useHandCursor: true }); sk.add(sz);
     sz.on('pointerdown', () => this.skipDialog());
     c.setVisible(false);
@@ -390,7 +398,7 @@ class UIScene extends Phaser.Scene {
     this.transT.setX(x0);
     this.full = l[1]; this.shown = 0; this.typing = true;
     this.lineT.setText('');
-    this.transT.setText(l[2] ? '(번역: ' + l[2] + ')' : '').setAlpha(0);
+    this.transT.setText(l[2] ? T('(번역: ', '(Translation: ') + l[2] + ')' : '').setAlpha(0);
     this.nextT.setVisible(false);
     if (l[0] !== 'yuna' && l[0] !== 'sys') Sound.soongLine(l[0], l[1]);
     if (sys) Sound.sfx('crystal');
@@ -448,21 +456,21 @@ class UIScene extends Phaser.Scene {
     } else if (kind === 'levelup') {
       c.y = 150;
       const t = txt(this, 0, 0, 'LEVEL UP!', 44, '#ffe14a', { fontFamily: FONTB, stroke: '#7a3a00', strokeThickness: 10 }).setOrigin(0.5); c.add(t);
-      c.add(txt(this, 0, 40, 'Lv.' + a + '  최대 체력 · 공격력 · 스킬 공격력 증가!', 13, '#ffffff').setOrigin(0.5));
+      c.add(txt(this, 0, 40, 'Lv.' + a + T('  최대 체력 · 공격력 · 스킬 공격력 증가!', '  Max HP · Attack · Skill damage up!'), 13, '#ffffff').setOrigin(0.5));
       c.setScale(0.4); this.tweens.add({ targets: c, scale: 1, duration: 300, ease: 'Back.out' }); life = 1800;
     } else if (kind === 'unlock') {
       c.y = 220; const s = a;
-      const g = this.add.graphics(); c.add(g); panel(g, -230, -54, 460, 108, 0x2a1c40, 0.95, 0x1a1026, 0xffd23a);
+      const g = this.add.graphics(); c.add(g); panel(g, -230, -54, 460, T(108, 120), 0x2a1c40, 0.95, 0x1a1026, 0xffd23a);
       c.add(this.add.image(-170, 0, 'icons', s.icon).setScale(1.5));
-      c.add(txt(this, -120, -36, s.id === 'a' ? 'ULTIMATE SKILL UNLOCKED!' : '새로운 분신술 해금!', 16, '#9fe8ff', { fontFamily: FONTB }));
-      c.add(txt(this, -120, -12, '[' + (this.isTouch ? '버튼' : KB.label(s.id)) + '] ' + s.name, 22, '#ffe14a', { fontFamily: FONTB }));
+      c.add(txt(this, -120, -36, s.id === 'a' ? 'ULTIMATE SKILL UNLOCKED!' : T('새로운 분신술 해금!', 'New Clone Art unlocked!'), 16, '#9fe8ff', { fontFamily: FONTB }));
+      c.add(txt(this, -120, -12, '[' + (this.isTouch ? T('버튼', 'Button') : KB.label(s.id)) + '] ' + s.name, 22, '#ffe14a', { fontFamily: FONTB }));
       c.add(txt(this, -120, 20, s.desc || '', 11, '#ffffff', { wordWrap: { width: 330 } }));
       c.setScale(0.6); c.alpha = 0; this.tweens.add({ targets: c, scale: 1, alpha: 1, duration: 300, ease: 'Back.out' });
       Sound.sfx('unlock'); life = 3200;
     } else if (kind === 'ult') {
       const g = this.add.graphics(); c.add(g); g.fillStyle(0x2a0a40, 0.8); g.fillRect(-W / 2, -56, W, 112);
       const t = txt(this, 0, -16, 'ULTIMATE SKILL UNLOCKED!', 33, '#ffe14a', { fontFamily: FONTB, stroke: '#5a1a8a', strokeThickness: 8 }).setOrigin(0.5); c.add(t);
-      c.add(txt(this, 0, 26, '궁극의 분신술 — 아가들아, 총집합!', 22, '#ffffff', { fontFamily: FONTB }).setOrigin(0.5));
+      c.add(txt(this, 0, 26, T('궁극의 분신술 — 아가들아, 총집합!', 'Ultimate Clone Art — Babies, Assemble!'), 22, '#ffffff', { fontFamily: FONTB }).setOrigin(0.5));
       this.tweens.add({ targets: t, scale: 1.08, duration: 260, yoyo: true, repeat: 5 }); Sound.sfx('unlock'); life = 3200;
     } else if (kind === 'title') {
       c.y = H / 2 - 40;
@@ -491,8 +499,8 @@ class UIScene extends Phaser.Scene {
     const c = this.deathBox = this.add.container(0, 0).setDepth(90);
     c.add(this.add.rectangle(0, 0, W, H, 0x0a0410, 0.55).setOrigin(0).setInteractive());
     const g = this.add.graphics(); panel(g, W / 2 - 200, 170, 400, 200, 0x2a1c40, 0.96); c.add(g);
-    c.add(txt(this, W / 2, 205, '유나가 쓰러졌습니다…', 22, '#ff8aa8', { fontFamily: FONTB }).setOrigin(0.5));
-    c.add(txt(this, W / 2, 240, '레벨과 경험치는 유지됩니다. 다시 도전해 볼까요?', 13, '#ffffff').setOrigin(0.5));
+    c.add(txt(this, W / 2, 205, T('유나가 쓰러졌습니다…', 'Yuna was knocked out…'), 22, '#ff8aa8', { fontFamily: FONTB }).setOrigin(0.5));
+    c.add(txt(this, W / 2, 240, T('레벨과 경험치는 유지됩니다. 다시 도전해 볼까요?', 'You keep your level and EXP. Try again?'), 13, '#ffffff').setOrigin(0.5));
     const btn = (y, label, fn) => {
       const bg = this.add.graphics(); panel(bg, W / 2 - 120, y - 20, 240, 40, 0x40285e, 1); c.add(bg);
       c.add(txt(this, W / 2, y, label, 22, '#ffffff').setOrigin(0.5));
@@ -500,7 +508,7 @@ class UIScene extends Phaser.Scene {
     };
     const close = () => { c.destroy(); this.deathBox = null; };
     c.retry = () => { close(); onRetry(); };
-    btn(290, '다시 도전 (Enter)', c.retry);
-    btn(340, '타이틀로', () => { close(); onTitle(); });
+    btn(290, T('다시 도전 (Enter)', 'Try again (Enter)'), c.retry);
+    btn(340, T('타이틀로', 'Back to title'), () => { close(); onTitle(); });
   }
 }
