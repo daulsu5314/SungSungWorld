@@ -65,11 +65,11 @@ class BootScene extends Phaser.Scene {
   constructor() { super({ key: 'Boot' }); }
   preload() {
     const bar = this.add.graphics();
-    const label = this.add.text(W / 2, H / 2 + 34, '숭숭월드로 가는 중… 0%', { fontFamily: 'sans-serif', fontSize: '18px', color: '#f0d8ff' }).setOrigin(0.5);
+    const label = this.add.text(W / 2, H / 2 + 34, T('숭숭월드로 가는 중… 0%', 'Off to Soong Soong World… 0%'), { fontFamily: 'sans-serif', fontSize: '18px', color: '#f0d8ff' }).setOrigin(0.5);
     this.load.on('progress', (p) => {
       bar.clear(); bar.fillStyle(0x1a1026, 1); bar.fillRect(W / 2 - 202, H / 2 - 12, 404, 24);
       bar.fillStyle(0xffd94a, 1); bar.fillRect(W / 2 - 198, H / 2 - 8, 396 * p, 16);
-      label.setText('숭숭월드로 가는 중… ' + Math.round(p * 100) + '%');
+      label.setText(T('숭숭월드로 가는 중… ', 'Off to Soong Soong World… ') + Math.round(p * 100) + '%');
     });
     const A = 'assets/';
     ['forest', 'village', 'castle', 'street', 'room'].forEach((n) => this.load.image('bg_' + n, A + 'bg/' + n + '.png'));
@@ -162,13 +162,14 @@ class TitleScene extends Phaser.Scene {
     // 메뉴
     const hasSave = G.hasSave();
     this.items = [
-      { label: '게임 시작', fn: () => this.startNew() },
-      { label: '이어하기', fn: () => this.cont(), off: !hasSave },
-      { label: '조작 방법', fn: () => ui.openHelp() },
-      { label: '사운드 설정', fn: () => ui.openSound() },
+      { label: T('게임 시작', 'New Game'), fn: () => this.startNew() },
+      { label: T('이어하기', 'Continue'), fn: () => this.cont(), off: !hasSave },
+      { label: T('조작 방법', 'Controls'), fn: () => ui.openHelp() },
+      { label: T('사운드 설정', 'Sound'), fn: () => ui.openSound() },
+      { label: T('Language: 한국어', 'Language: English'), fn: () => ui.openLang() },
     ];
     const mg = this.add.graphics().setScrollFactor(0);
-    panel(mg, lx - 140, 178, 280, 196, 0x2a1c40, 0.86);
+    panel(mg, lx - 140, 178, 280, 196 + (this.items.length - 4) * 44, 0x2a1c40, 0.86);
     this.texts = this.items.map((it, i) => {
       const t = txt(this, lx, 212 + i * 44, it.label, 22, it.off ? '#7d6e93' : '#ffffff').setOrigin(0.5).setScrollFactor(0);
       t.setInteractive({ useHandCursor: !it.off }).on('pointerover', () => { if (!it.off) this.sel(i); }).on('pointerdown', () => { if (!it.off && !ui.modalOpen) { this.sel(i); Sound.sfx('ok'); it.fn(); } });
@@ -178,9 +179,9 @@ class TitleScene extends Phaser.Scene {
     this.idx = 0; this.sel(0);
     // 안내
     const ng = this.add.graphics().setScrollFactor(0); ng.fillStyle(0x120a1c, 0.72); ng.fillRect(0, 506, W, 34);
-    txt(this, W / 2, 523, '비공식 팬메이드 게임 · 하츠투하츠 자체 콘텐츠 ICONIC POWER RACE 모티브 · 공식 콘텐츠와 무관한 비상업적 창작물', 11, '#d9c8ef', { strokeThickness: 0 }).setOrigin(0.5).setScrollFactor(0);
-    txt(this, W - 12, 492, '방향키 + Enter 또는 터치로 선택', 11, '#ffffff').setOrigin(1, 0.5).setScrollFactor(0);
-    txt(this, 12, 492, '이동 ←→ · 점프 Space · 공격 A · 스킬 QWERF · 궁극기 T', 11, '#ffe14a').setOrigin(0, 0.5).setScrollFactor(0);
+    txt(this, W / 2, 523, T('비공식 팬메이드 게임 · 하츠투하츠 자체 콘텐츠 ICONIC POWER RACE 모티브 · 공식 콘텐츠와 무관한 비상업적 창작물', 'Unofficial fan-made game · Inspired by Hearts2Hearts\' ICONIC POWER RACE · Non-commercial, not affiliated with official content'), 11, '#d9c8ef', { strokeThickness: 0 }).setOrigin(0.5).setScrollFactor(0);
+    txt(this, W - 12, 492, T('방향키 + Enter 또는 터치로 선택', 'Arrow keys + Enter, or tap, to choose'), 11, '#ffffff').setOrigin(1, 0.5).setScrollFactor(0);
+    txt(this, 12, 492, T('이동 ←→ · 점프 Space · 공격 A · 스킬 QWERF · 궁극기 T', 'Move ←→ · Jump Space · Attack A · Skills QWERF · Ultimate T'), 11, '#ffe14a').setOrigin(0, 0.5).setScrollFactor(0);
     this.onKey = (k) => {
       if (ui.modalOpen) return;
       if (k === 'up') { this.move(-1); } else if (k === 'down') { this.move(1); } else if (k === 'ok') { const it = this.items[this.idx]; if (!it.off) { Sound.sfx('ok'); it.fn(); } }
@@ -189,10 +190,10 @@ class TitleScene extends Phaser.Scene {
     this.events.once('shutdown', () => ui.events.off('nav', this.onKey));
   }
   sel(i) { this.idx = i; const t = this.texts[i]; this.cursor.setPosition(t.x - t.width / 2 - 22, t.y); this.texts.forEach((x, j) => { if (!this.items[j].off) x.setColor(j === i ? '#ffe14a' : '#ffffff'); }); }
-  move(d) { let i = this.idx; for (let n = 0; n < 4; n++) { i = (i + d + 4) % 4; if (!this.items[i].off) break; } Sound.sfx('select'); this.sel(i); }
+  move(d) { let i = this.idx; const N = this.items.length; for (let n = 0; n < N; n++) { i = (i + d + N) % N; if (!this.items[i].off) break; } Sound.sfx('select'); this.sel(i); }
   startNew() {
     const go = () => { G.newGame(); this.cameras.main.fadeOut(500, 0, 0, 0); this.time.delayedCall(520, () => this.scene.start('Story', { mode: 'prologue' })); };
-    if (G.hasSave()) this.ui.confirm('저장된 진행 상황이 사라집니다.\n처음부터 새로 시작할까요?', go); else go();
+    if (G.hasSave()) this.ui.confirm(T('저장된 진행 상황이 사라집니다.\n처음부터 새로 시작할까요?', 'Your saved progress will be lost.\nStart over from the beginning?'), go); else go();
   }
   cont() {
     if (!G.load()) return;
@@ -266,7 +267,7 @@ class StoryScene extends Phaser.Scene {
   }
   async candleBlow(y, flames, glow, ss) {
     const touch = this.ui.isTouch;
-    const tip = txt(this, W / 2, 138, touch ? '화면을 눌러서 다 같이 후~!' : 'A 키(또는 클릭)로 다 같이 후~!', 20, '#ffffff', { fontFamily: FONTB, stroke: '#2a1c40', strokeThickness: 6 }).setOrigin(0.5).setDepth(32);
+    const tip = txt(this, W / 2, 138, touch ? T('화면을 눌러서 다 같이 후~!', 'Tap the screen to blow together~!') : T('A 키(또는 클릭)로 다 같이 후~!', 'Press A (or click) to blow together~!'), 20, '#ffffff', { fontFamily: FONTB, stroke: '#2a1c40', strokeThickness: 6 }).setOrigin(0.5).setDepth(32);
     this.tweens.add({ targets: tip, scale: 1.06, duration: 300, yoyo: true, repeat: -1 });
     await new Promise((resolve) => {
       const go = () => { this.input.keyboard.off('keydown', onKey); this.input.off('pointerdown', go); resolve(); };
@@ -346,7 +347,7 @@ class StoryScene extends Phaser.Scene {
       this.scene.setVisible(true, 'UI');
       cam.setZoom(1); cam.centerOn(W / 2, H / 2);
       Sound.sfx('shutter'); this.cameras.main.flash(500, 255, 255, 255);
-      const ck = txt(this, W / 2, 230, '찰칵!', 40, '#ffffff', { fontFamily: FONTB, stroke: '#2a1c40', strokeThickness: 8 }).setOrigin(0.5).setDepth(40);
+      const ck = txt(this, W / 2, 230, T('찰칵!', 'Snap!'), 40, '#ffffff', { fontFamily: FONTB, stroke: '#2a1c40', strokeThickness: 8 }).setOrigin(0.5).setDepth(40);
       this.tweens.add({ targets: ck, alpha: 0, y: 210, duration: 900, delay: 400, onComplete: () => ck.destroy() });
       await this.wait(900);
       let act = 'next';
@@ -535,7 +536,7 @@ class StoryScene extends Phaser.Scene {
     const card = [
       txt(this, W / 2, 190, 'HAPPY BIRTHDAY', 48, '#ffe14a', { fontFamily: FONTB, stroke: '#7a2a52', strokeThickness: 10 }).setOrigin(0.5),
       txt(this, W / 2, 252, '2026. 12. 20', 24, '#ffffff').setOrigin(0.5),
-      txt(this, W / 2, 292, '언제나 숭숭이들이 함께할게요', 18, '#e6d6ff').setOrigin(0.5),
+      txt(this, W / 2, 292, T('언제나 숭숭이들이 함께할게요', 'The Soongs will always be with you'), 18, '#e6d6ff').setOrigin(0.5),
       txt(this, W / 2, 470, 'A-NA BIRTHDAY EDITION · SOONG SOONG WORLD', 13, '#a898c8').setOrigin(0.5),
     ].map((t) => t.setDepth(40).setAlpha(0));
     const minis = [400, 450, 510, 560].map((x, i) => { const s = this.add.sprite(x, 420, 'soong', 0).setOrigin(0.5, 62 / 64).setScale(1.2).setDepth(40).setAlpha(0).play('soong_win');
@@ -637,7 +638,7 @@ class ResultScene extends Phaser.Scene {
     // THE END + 생일 마무리
     txt(this, W / 2, 70, 'THE END', 44, '#ffe14a', { fontFamily: FONTB, stroke: '#4a1f6b', strokeThickness: 10 }).setOrigin(0.5);
     txt(this, W / 2, 118, 'HAPPY BIRTHDAY!', 26, '#ffffff', { fontFamily: FONTB, stroke: '#7a2a52', strokeThickness: 6 }).setOrigin(0.5);
-    txt(this, W / 2, 152, '숭숭 월드에서 돌아온 유나와 숭숭이들의 생일 파티 끝!', 16, '#f0d8ff').setOrigin(0.5);
+    txt(this, W / 2, 152, T('숭숭 월드에서 돌아온 유나와 숭숭이들의 생일 파티 끝!', 'The end of Yuna and the Soongs\' birthday party, back from Soong Soong World!'), 16, '#f0d8ff').setOrigin(0.5);
     const gy = 430;
     const y = this.add.sprite(480, gy, 'yuna', 18).setOrigin(0.5, 82 / 84).setScale(2.2);
     y.hat = this.add.image(0, 0, 'tiara').setOrigin(0.5, 1).setScale(2.6); y.hat.baseAngle = -8; y.hatSink = 6; y.hatDx = 1;
@@ -657,7 +658,7 @@ class ResultScene extends Phaser.Scene {
     };
     const again = () => { G.newGame(); cam.fadeOut(400); this.time.delayedCall(420, () => this.scene.start('Story', { mode: 'prologue' })); };
     const title = () => { cam.fadeOut(400); this.time.delayedCall(420, () => this.scene.start('Title')); };
-    mkBtn(360, '처음부터 다시 하기', again); mkBtn(600, '타이틀로 돌아가기', title);
+    mkBtn(360, T('처음부터 다시 하기', 'Play again'), again); mkBtn(600, T('타이틀로 돌아가기', 'Back to title'), title);
     this.onKey = (k) => { if (k === 'ok') title(); };
     ui.events.on('nav', this.onKey); this.events.once('shutdown', () => ui.events.off('nav', this.onKey));
     G.clearSave();

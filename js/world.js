@@ -359,8 +359,8 @@ class GameScene extends Phaser.Scene {
   }
   useSkill(id) {
     const s = SKILLS.find((x) => x.id === id); const t = this.time.now;
-    if (!this.isUnlocked(id)) { this.ui.banner('toast', id === 'a' ? '궁극기는 Lv.18 이후 이벤트로 해금됩니다' : s.name + ' : Lv.' + s.lv + '에 해금됩니다'); return; }
-    if (id === 'a') { if (this.ult < 100) { this.ui.banner('toast', '궁극기 게이지가 부족합니다 (' + Math.floor(this.ult) + '%)'); return; } }
+    if (!this.isUnlocked(id)) { this.ui.banner('toast', id === 'a' ? T('궁극기는 Lv.18 이후 이벤트로 해금됩니다', 'The ultimate unlocks in an event after Lv.18') : s.name + T(' : Lv.' + s.lv + '에 해금됩니다', ': unlocks at Lv.' + s.lv)); return; }
+    if (id === 'a') { if (this.ult < 100) { this.ui.banner('toast', T('궁극기 게이지가 부족합니다 (', 'Ultimate gauge not full yet (') + Math.floor(this.ult) + '%)'); return; } }
     else if (t < (this.cd[id] || 0)) return;
     if (id === 'r' && this.F.some((f) => f.busy)) { /* 다른 분신술 중에도 사용 가능하도록 강제 회수 */ }
     this.cd[id] = t + s.cd; G.state.skillsUsed++; Sound.yunaCall(id);
@@ -408,7 +408,7 @@ class GameScene extends Phaser.Scene {
     const p = this.player; const d = this.dir; const cx = p.x + d * 200; const gy = p.y;
     const f = this.takeF(1); const s = f.spr; s.setPosition(p.x + d * 30, gy).setFlipX(d < 0); s.play('soong_attack');
     this.tweens.add({ targets: s, y: gy - 20, duration: 150, yoyo: true });
-    this.bubble(f, '숭숭!', '바나나 받아라!');
+    this.bubble(f, T('숭숭!', 'Soong soong!'), T('바나나 받아라!', 'Catch this banana!'));
     const cam = this.cameras.main;
     const drop = this.time.addEvent({ delay: 55, repeat: 34, callback: () => {
       const bx = cx + rnd(-170, 170);
@@ -454,7 +454,7 @@ class GameScene extends Phaser.Scene {
     this.ulting = true; this.frozen = true; this.ult = 0; this.invulnUntil = t0 + 4000; p.setVelocity(0, p.body.velocity.y);
     Sound.sfx('ult'); this.time.delayedCall(700, () => Sound.voice('m2', 1.05, 1, true));
     this.posing = true; p.anims.stop(); p.setFrame(18);
-    this.ui.banner('shout', '아가들아, 총집합!!!', 1800);
+    this.ui.banner('shout', T('아가들아, 총집합!!!', 'Babies, assemble!!!'), 1800);
     const c = this.add.image(p.x, p.y - 4, 'circle').setDepth(2).setScale(0.2).setAlpha(0.95).setBlendMode(Phaser.BlendModes.ADD);
     this.tweens.add({ targets: c, scale: 3, duration: 600, ease: 'Back.out' });
     this.tweens.add({ targets: c, alpha: 0.5, duration: 200, yoyo: true, repeat: 8 });
@@ -655,7 +655,7 @@ class GameScene extends Phaser.Scene {
     this.tweens.add({ targets: b, y: y - 1, duration: 360, ease: 'Bounce.out' });
     this.items.push({ spr: b, x, y, t: this.time.now + (gold ? 20000 : 15000), heal: gold ? 0.3 : 0.15, gold: !!gold });
     const f = this.F[1];
-    if (!quiet && !f.busy && this.time.now > (this.bananaTalk || 0)) { this.bananaTalk = this.time.now + 12000; this.time.delayedCall(300, () => this.bubble(f, '숭숭숭!!!', '바나나다!!!')); }
+    if (!quiet && !f.busy && this.time.now > (this.bananaTalk || 0)) { this.bananaTalk = this.time.now + 12000; this.time.delayedCall(300, () => this.bubble(f, T('숭숭숭!!!', 'Soong soong soong!!!'), T('바나나다!!!', 'BANANAS!!!'))); }
   }
   // 최종 보스전: 숭숭 2호가 주기적으로 바나나를 던져 줌
   bananaSupport() {
@@ -665,7 +665,7 @@ class GameScene extends Phaser.Scene {
     let x = Phaser.Math.Clamp(p.x + (bx > p.x ? -1 : 1) * rnd(70, 150), ARX + 50, MAP_W - 50);
     if (Math.abs(x - bx) < 120) x = Phaser.Math.Clamp(p.x - Math.sign(bx - p.x || 1) * 160, ARX + 50, MAP_W - 50);
     const f = this.F[1];
-    if (!f.busy) this.bubble(f, '숭숭!', '유나님 바나나 드세요!');
+    if (!f.busy) this.bubble(f, T('숭숭!', 'Soong soong!'), T('유나님 바나나 드세요!', 'Have a banana, Yuna!'));
     const lowHp = this.hp < G.maxHp(G.state.level) * 0.2;
     const gy = this.R.ground;
     const ban = this.add.image(f.spr.x, f.spr.y - 30, 'banana').setDepth(7).setScale(lowHp ? 1.5 : 1);
@@ -683,7 +683,7 @@ class GameScene extends Phaser.Scene {
       if (it.t - t < 3000) it.spr.setAlpha((t / 120 | 0) % 2 ? 0.3 : 1);
       if (!this.dead && Math.abs(p.x - it.x) < 26 && Math.abs(p.y - it.y) < 40) {
         const heal = Math.round(G.maxHp(G.state.level) * (it.heal || 0.15)); this.hp = Math.min(G.maxHp(G.state.level), this.hp + heal);
-        this.floatText(p.x, p.y - 80, (it.gold ? '황금 바나나! ' : '') + '+' + heal + ' HP', it.gold ? '#ffe14a' : '#8aff9a', it.gold ? 22 : 16); if (it.gold) this.pGold.explode(24, p.x, p.y - 30); Sound.sfx('heal'); this.pBanana.explode(8, it.x, it.y - 10);
+        this.floatText(p.x, p.y - 80, (it.gold ? T('황금 바나나! ', 'Golden banana! ') : '') + '+' + heal + ' HP', it.gold ? '#ffe14a' : '#8aff9a', it.gold ? 22 : 16); if (it.gold) this.pGold.explode(24, p.x, p.y - 30); Sound.sfx('heal'); this.pBanana.explode(8, it.x, it.y - 10);
         it.spr.destroy(); this.items.splice(i, 1);
       }
     }
@@ -755,16 +755,16 @@ class GameScene extends Phaser.Scene {
     if (this.bossActive) return;
     if (!this.huntOn) { return; }
     const S = G.state; const k = Math.min(S.regionKills[this.R.key], this.R.quota);
-    if (this.huntDone()) this.ui.setObjective('▶ 오른쪽 끝으로 이동해 보스를 찾으세요!');
-    else this.ui.setObjective('몬스터 처치 ' + k + '/' + this.R.quota + (S.level < this.R.levelReq ? '  ·  Lv.' + this.R.levelReq + ' 달성' : '  ·  레벨 달성 ✔'));
+    if (this.huntDone()) this.ui.setObjective(T('▶ 오른쪽 끝으로 이동해 보스를 찾으세요!', '▶ Head to the far right to find the boss!'));
+    else this.ui.setObjective(T('몬스터 처치 ', 'Monsters ') + k + '/' + this.R.quota + (S.level < this.R.levelReq ? T('  ·  Lv.' + this.R.levelReq + ' 달성', '  ·  Reach Lv.' + this.R.levelReq) : T('  ·  레벨 달성 ✔', '  ·  Level reached ✔')));
   }
   checkProgress(t) {
     if (this.dead) return;
     const S = G.state; const p = this.player;
     // 튜토리얼
-    if (this.tutStep === 1 && Math.abs(p.x - this.tutX) > 120) { this.tutStep = 2; this.ui.tutorial(this.ui.isTouch ? '점프 버튼으로 발판 위로 올라가세요' : 'Space 키로 점프하여 발판 위로 올라가세요 (로프는 ' + KB.label('up') + ')'); }
-    if (this.tutStep === 2) { const sf = this.surfaceUnder(p.x, p.y); if (sf && !sf.ground && this.onGround(p)) { this.tutStep = 3; this.mobs.forEach((m) => { m.passive = false; }); this.ui.tutorial(this.ui.isTouch ? '공격 버튼으로 몬스터를 처치하세요' : KB.label('atk') + ' 키로 기본 공격! 몬스터를 처치하세요'); } }
-    if (this.tutStep >= 1 && this.tutStep <= 3 && this.tutKills >= 1 && !this.tutExpShown) { this.tutExpShown = true; this.ui.tutorial('몬스터를 처치하면 경험치를 획득합니다'); }
+    if (this.tutStep === 1 && Math.abs(p.x - this.tutX) > 120) { this.tutStep = 2; this.ui.tutorial(this.ui.isTouch ? T('점프 버튼으로 발판 위로 올라가세요', 'Use the jump button to get onto a platform') : T('Space 키로 점프하여 발판 위로 올라가세요 (로프는 ' + KB.label('up') + ')', 'Press Space to jump onto a platform (ropes: ' + KB.label('up') + ')')); }
+    if (this.tutStep === 2) { const sf = this.surfaceUnder(p.x, p.y); if (sf && !sf.ground && this.onGround(p)) { this.tutStep = 3; this.mobs.forEach((m) => { m.passive = false; }); this.ui.tutorial(this.ui.isTouch ? T('공격 버튼으로 몬스터를 처치하세요', 'Use the attack button to defeat monsters') : KB.label('atk') + T(' 키로 기본 공격! 몬스터를 처치하세요', ' to attack! Defeat the monsters')); } }
+    if (this.tutStep >= 1 && this.tutStep <= 3 && this.tutKills >= 1 && !this.tutExpShown) { this.tutExpShown = true; this.ui.tutorial(T('몬스터를 처치하면 경험치를 획득합니다', 'Defeating monsters gives you EXP')); }
     if (this.tutStep >= 1 && this.tutStep < 50 && S.level >= 2 && !this.cut) { this.tutStep = 50; this.mobs.forEach((m) => { m.passive = false; }); this.skillEvent(); }
     if (this.tutStep === 60 || (this.tutStep === 50 && this.qT && t > this.qT)) { this.tutStep = 99; this.ui.tutorial(null); }
     // 마을 중간 대사
@@ -773,7 +773,7 @@ class GameScene extends Phaser.Scene {
     if (this.R.key === 'castle' && !S.ultUnlocked && S.level >= 18 && !this.cut && !this.bossActive && this.huntOn) this.ultEvent();
     // 보스 등장
     if (this.huntOn && !this.bossActive && this.huntDone() && p.x > ARX + 120 && !this.cut) this.startBoss(false);
-    if (this.huntOn && !this.bossActive && this.huntDone() && !this.arrowShown) { this.arrowShown = true; this.updateObjective(); this.ui.banner('toast', '목표 달성! 오른쪽 끝에서 보스가 기다립니다 ▶'); }
+    if (this.huntOn && !this.bossActive && this.huntDone() && !this.arrowShown) { this.arrowShown = true; this.updateObjective(); this.ui.banner('toast', T('목표 달성! 오른쪽 끝에서 보스가 기다립니다 ▶', 'Goal complete! The boss awaits at the far right ▶')); }
     // 잡담
     if (this.huntOn && !this.cut && !this.bossActive && t > this.chatT) { this.chatT = t + rnd(22000, 32000); const c = pick(CHATTER); const f = this.F[c[0] - 1]; if (!f.busy) this.bubble(f, c[1], c[2]); }
   }
@@ -804,7 +804,7 @@ class GameScene extends Phaser.Scene {
         this.F.forEach((f) => { f.busy = false; f.cutHop = false; });
         S.flags.woke = true; G.save();
       } else cam.fadeIn(600);
-      this.ui.banner('chapter', 'CHAPTER 1', '바나나 숲');
+      this.ui.banner('chapter', 'CHAPTER 1', DATA.REGIONS.forest.name);
       await this.wait(2300);
       await this.say(D.c1a);
       // 숭숭 2호가 바나나를 향해 달려간다
@@ -827,15 +827,15 @@ class GameScene extends Phaser.Scene {
       this.spawnMob('slime', (P0.x0 + P0.x1) / 2, P0, { passive: true, tut: true, exp: 7 });
       this.spawnMob('slime', bx + 200, this.surfaces[0], { passive: true, tut: true, exp: 7 });
       this.tutKills = 0; this.tutX = p.x; this.tutStep = 1;
-      this.ui.tutorial(this.ui.isTouch ? '◀ ▶ 버튼으로 좌우로 이동하세요' : '← → 방향키로 좌우로 이동하세요');
-      this.ui.setObjective('튜토리얼 : 숭숭 숲에 적응하기');
+      this.ui.tutorial(this.ui.isTouch ? T('◀ ▶ 버튼으로 좌우로 이동하세요', 'Use the ◀ ▶ buttons to move') : T('← → 방향키로 좌우로 이동하세요', 'Use the ← → arrow keys to move'));
+      this.ui.setObjective(T('튜토리얼 : 숭숭 숲에 적응하기', 'Tutorial: Getting used to the forest'));
       this.cut = false; this.frozen = false;
       G.state.phase = 'intro';
       return;
     }
     if (R.key === 'village') {
       cam.fadeIn(700);
-      this.ui.banner('chapter', 'CHAPTER 2', '숭숭 마을');
+      this.ui.banner('chapter', 'CHAPTER 2', DATA.REGIONS.village.name);
       await this.wait(2300);
       await this.say(D.c2a);
       cam.shake(300, 0.006); Sound.sfx('warn');
@@ -845,7 +845,7 @@ class GameScene extends Phaser.Scene {
     }
     if (R.key === 'castle') {
       cam.fadeIn(900);
-      this.ui.banner('chapter', 'CHAPTER 3', '잊혀진 숭숭성');
+      this.ui.banner('chapter', 'CHAPTER 3', DATA.REGIONS.castle.name);
       await this.wait(2300);
       await this.say(D.c3a);
     }
@@ -853,7 +853,7 @@ class GameScene extends Phaser.Scene {
     this.startHunt();
   }
   async skillEvent() {
-    this.ui.tutorial('레벨이 오르면 새로운 분신술을 사용할 수 있습니다');
+    this.ui.tutorial(T('레벨이 오르면 새로운 분신술을 사용할 수 있습니다', 'Level up to unlock new Clone Arts'));
     await this.wait(1800);
     await this.say(D.c1skill);
     const S = G.state; S.flags.q = true; if (!S.unlocked.includes('q')) S.unlocked.push('q');
@@ -863,7 +863,7 @@ class GameScene extends Phaser.Scene {
     this.ui.banner('unlock', SKILLS[1]);
     await this.wait(800); this.cut = false;
     await this.say(D.c1skill2);
-    this.ui.tutorial(this.ui.isTouch ? 'Q 버튼으로 숭숭 러시를 사용해 보세요!' : KB.label('q') + ' 키로 숭숭 러시를 사용해 보세요!');
+    this.ui.tutorial(this.ui.isTouch ? T('Q 버튼으로 숭숭 러시를 사용해 보세요!', 'Try Soong Rush with the Q button!') : T(KB.label('q') + ' 키로 숭숭 러시를 사용해 보세요!', 'Press ' + KB.label('q') + ' to try Soong Rush!'));
     this.qT = this.time.now + 12000;
     if (!this.huntOn) this.startHunt();
   }
@@ -885,7 +885,7 @@ class GameScene extends Phaser.Scene {
     this.posing = false; this.ult = 100;
     this.F.forEach((f, i) => this.freeF(f, i * 80));
     this.cut = false; this.frozen = false;
-    this.ui.banner('toast', (this.ui.isTouch ? '★ 버튼' : KB.label('a') + ' 키') + ' : 궁극기 (게이지 100%일 때)');
+    this.ui.banner('toast', (this.ui.isTouch ? T('★ 버튼', '★ button') : KB.label('a') + T(' 키', ' key')) + T(' : 궁극기 (게이지 100%일 때)', ': Ultimate (when the gauge is 100%)'));
   }
 
   // ========================================================== 보스
@@ -897,7 +897,7 @@ class GameScene extends Phaser.Scene {
     const cam = this.cameras.main; cam.setBounds(ARX, 0, 960, 540);
     this.physics.world.setBounds(ARX, -600, 960, 540 + 600);
     if (this.player.x < ARX + 40) this.player.x = ARX + 60;
-    this.ui.setObjective('보스를 쓰러뜨리세요!');
+    this.ui.setObjective(T('보스를 쓰러뜨리세요!', 'Defeat the boss!'));
     this.ui.tutorial(null);
     const R = this.R; const def = BOSSES[R.boss];
     this.cut = true; this.frozen = true; this.player.setVelocityX(0);
@@ -1019,7 +1019,7 @@ class GameScene extends Phaser.Scene {
   async groggy(ms) {
     const b = this.boss; if (!b.alive) return;
     b.state = 'stun'; b.vuln = true; b.spr.setVelocityX(0);
-    this.floatText(b.spr.x, b.spr.body.y - 30, '어질어질~ 지금이 기회!', '#9fe8ff', 16);
+    this.floatText(b.spr.x, b.spr.body.y - 30, T('어질어질~ 지금이 기회!', 'Dizzy~ Now\'s your chance!'), '#9fe8ff', 16);
     this.tweens.add({ targets: b.spr, angle: { from: -6, to: 6 }, duration: 180, yoyo: true, repeat: Math.floor(ms / 360) - 1, onComplete: () => b.spr.setAngle(0) });
     await this.bwait(ms); b.vuln = false; b.spr.setAngle(0);
   }
@@ -1057,7 +1057,7 @@ class GameScene extends Phaser.Scene {
   async bp_sdash() {
     const b = this.boss; await this.bp_dash(); if (!b.alive) return;
     b.state = 'stun'; b.vuln = true; b.spr.anims.stop(); b.spr.setFrame(16);
-    this.floatText(b.spr.x, b.spr.body.y - 30, '무방비! 지금이 기회!', '#9fe8ff', 16);
+    this.floatText(b.spr.x, b.spr.body.y - 30, T('무방비! 지금이 기회!', 'Defenseless! Now\'s your chance!'), '#9fe8ff', 16);
     await this.bwait(1700); b.vuln = false;
   }
   async bp_boom() {
@@ -1074,7 +1074,7 @@ class GameScene extends Phaser.Scene {
       this.tweens.add({ targets: c, radius: 80, alpha: 0, duration: 400, onComplete: () => c.destroy() });
       if (overlap({ x: x - 70, y: gy - 150, w: 140, h: 152 }, brect(p.body))) this.hurtPlayer(b.def.atk * 1.3, x);
     });
-    if (b.def === BOSSES.shadow) { b.state = 'stun'; b.vuln = true; b.spr.setFrame(16); this.floatText(s.x, s.body.y - 30, '무방비!', '#9fe8ff', 16); await this.bwait(1300); b.vuln = false; }
+    if (b.def === BOSSES.shadow) { b.state = 'stun'; b.vuln = true; b.spr.setFrame(16); this.floatText(s.x, s.body.y - 30, T('무방비!', 'Defenseless!'), '#9fe8ff', 16); await this.bwait(1300); b.vuln = false; }
     else { b.state = 'rec'; await this.bwait(300); }
   }
   async bp_fakes() { return this.fakes('fake'); }
@@ -1083,7 +1083,7 @@ class GameScene extends Phaser.Scene {
     const b = this.boss; const s = b.spr;
     if (this.mobs.filter((m) => m.alive).length >= 3) return this.bp_boom();
     b.state = 'tele'; s.setVelocityX(0); s.anims.stop(); s.setFrame(18);
-    this.floatText(s.x, s.body.y - 20, '숭숭숭!!', '#e0a8ff', 22);
+    this.floatText(s.x, s.body.y - 20, T('숭숭숭!!', 'Soong soong soong!!'), '#e0a8ff', 22);
     await this.bwait(700); if (!b.alive) return;
     for (let i = 0; i < 3; i++) { const x = Phaser.Math.Clamp(s.x + (i - 1) * 150, ARX + 60, MAP_W - 60); this.spawnMob(key, x, this.surfaces[0], { mini: true, exp: 0, bounds: { x0: ARX + 30, x1: MAP_W - 30 } }); }
     b.state = 'rec'; await this.bwait(500);
@@ -1116,7 +1116,7 @@ class GameScene extends Phaser.Scene {
   async bp_full() {
     const b = this.boss; const s = b.spr; const p = this.player;
     b.state = 'tele'; s.setVelocityX(0); s.anims.stop(); s.setFrame(18);
-    this.ui.banner('phase', '화면 전체 공격! 초록색 안전 구역으로!');
+    this.ui.banner('phase', T('화면 전체 공격! 초록색 안전 구역으로!', 'Full-screen attack! Get to the green safe zone!'));
     const sw = 150; let sx = Phaser.Math.Clamp(p.x + pick([-1, 1]) * rnd(180, 320), ARX + 20, MAP_W - 20 - sw);
     const w = { type: 'full', sx, sw, left: 2000 }; this.warns.push(w); Sound.sfx('warn');
     await this.bwait(2000); if (!b.alive) return;
@@ -1131,7 +1131,7 @@ class GameScene extends Phaser.Scene {
       if (!this.boss || !this.boss.alive) return;
       const p = this.player; const x = Phaser.Math.Clamp(p.x + (this.boss.spr.x > p.x ? -110 : 110), ARX + 50, MAP_W - 50);
       this.dropBanana(x, this.R.ground, true, true);
-      this.ui.banner('toast', '숭숭이들이 황금 바나나를 가져왔어요! (체력 30% 회복)');
+      this.ui.banner('toast', T('숭숭이들이 황금 바나나를 가져왔어요! (체력 30% 회복)', 'The Soongs brought a golden banana! (30% HP restored)'));
       Sound.voice('m3', 1.05, 1, true);
     });
   }
@@ -1139,7 +1139,7 @@ class GameScene extends Phaser.Scene {
     const b = this.boss; if (!b || !b.alive || b.def !== BOSSES.dark) return;
     const r = b.hp / b.maxHp;
     if (b.phase === 1 && r <= 0.7) { b.phase = 2; this.ui.banner('phase', 'PHASE 2'); this.cameras.main.shake(400, 0.01); Sound.sfx('warn'); }
-    if (b.phase === 2 && r <= 0.3) { b.phase = 3; this.ui.banner('phase', 'PHASE 3 — 분노!'); this.cameras.main.shake(500, 0.014); Sound.sfx('warn'); b.tint = 0xffb0d0; b.spr.setTint(b.tint); this.phaseGift(); }
+    if (b.phase === 2 && r <= 0.3) { b.phase = 3; this.ui.banner('phase', T('PHASE 3 — 분노!', 'PHASE 3 — RAGE!')); this.cameras.main.shake(500, 0.014); Sound.sfx('warn'); b.tint = 0xffb0d0; b.spr.setTint(b.tint); this.phaseGift(); }
     if (!b.finaleLock && !this.finale && r <= 0.1) this.finaleSeq();
   }
   async finaleSeq() {
@@ -1152,7 +1152,7 @@ class GameScene extends Phaser.Scene {
     await this.wait(400);
     await this.say(D.c3final);
     this.frozen = true;
-    this.ui.tutorial(this.ui.isTouch ? '★ 궁극기 버튼을 눌러 끝내세요!' : KB.label('a') + ' 키 : 궁극기로 끝내세요!');
+    this.ui.tutorial(this.ui.isTouch ? T('★ 궁극기 버튼을 눌러 끝내세요!', 'Press the ★ ultimate button to finish it!') : KB.label('a') + T(' 키 : 궁극기로 끝내세요!', ': finish it with your ultimate!'));
   }
   async bossDie() {
     const b = this.boss; if (!b.alive) return; b.alive = false; b.hittable = false;
@@ -1197,8 +1197,8 @@ class GameScene extends Phaser.Scene {
     this.portal = this.add.sprite(px, this.R.ground + 2, 'portal').setOrigin(0.5, 1).setDepth(3).setScale(0).play('portal');
     this.tweens.add({ targets: this.portal, scale: 1.6, duration: 600, ease: 'Back.out' });
     Sound.sfx('portal');
-    this.ui.setObjective(this.ui.isTouch ? '포털로 이동 후 ▲ 버튼을 누르세요' : '포털로 이동 후 ' + KB.label('up') + ' 키를 누르세요');
-    this.ui.banner('toast', '다음 지역 포털 활성화!');
+    this.ui.setObjective(this.ui.isTouch ? T('포털로 이동 후 ▲ 버튼을 누르세요', 'Go to the portal and press ▲') : T('포털로 이동 후 ' + KB.label('up') + ' 키를 누르세요', 'Go to the portal and press ' + KB.label('up')));
+    this.ui.banner('toast', T('다음 지역 포털 활성화!', 'Portal to the next area is open!'));
     this.frozen = false; this.cut = false;
   }
   portalNear() { return this.portal && Math.abs(this.player.x - this.portal.x) < 44 && Math.abs(this.player.y - this.portal.y) < 30; }
